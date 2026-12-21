@@ -1,0 +1,115 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{What changes in practice}
+
+A sampling plan that ignores lot age is mis-specified. That is the finding, and
+it does not depend on the particular numbers in Figure~\ref{fig:nomogram}: it
+follows from the structure of the chain, because prevalence is the image of a
+declining population and the binomial formula treats it as a constant. Any
+model of this form, with any plausible decay parameters, makes $n^{*}$ a
+function of $t$.
+
+The operational consequence is modest to implement and awkward to ignore. Seed
+lots already carry a harvest date and, in genebanks and in better-run
+commercial stores, a storage history. Those fields are currently inert with
+respect to test design. The nomogram makes them inputs. Where a lot's storage
+history is unknown --- which is common for farmer-saved and traded seed --- the
+conservative reading is the cool, dry curve, because that is the condition
+under which a lot stays dangerous longest.
+
+\subsection{Why the field had durations and no kinetics}
+
+The diagnosis in Section~\ref{sec:intro} matters because it says the fix is
+cheap. The toolkit is free, mature and maintained; the adjacent field has
+already demonstrated the entire workflow from decay rate to quantitative risk
+assessment. What was missing was not a method but the decision to treat
+survival as a rate rather than a duration --- and that decision has a cost,
+because a rate requires a time series with a stated detection limit and a
+censoring convention, where a duration requires only a last positive
+observation.
+
+The incommensurability of endpoints compounds this. Fifty years of
+presence/absence results cannot be pooled with $\log_{10}$ CFU results, and
+pretending otherwise would produce a meta-analysis whose heterogeneity is an
+artefact of assay choice. This is why we route incommensurable rows to a
+descriptive table rather than coercing them, and why we fix the decision rule
+for abandoning the meta-analytic framing in advance of seeing the count.
+
+\subsection{The three-way inoculum partition is no longer optional}
+
+Culturable, viable-but-nonculturable, and relic DNA are three different
+populations with three different relationships to risk, and the assays
+available see different unions of them: culture sees the first, viability-PCR
+the first two, total PCR all three. A persistence study reporting qPCR copies
+alone is reporting a quantity that includes dead cells, and one reporting
+culture alone is reporting a lower bound that
+\citet{BlockShepherd2008} showed can be wrong by decades. Arm~B measures all
+three on the same subsamples precisely so that the gaps between them become
+data rather than confounds, and so that the hypothesis that storage age is an
+effect modifier on inter-assay agreement can be tested.
+
+\subsection{Localisation as a confounder in seed health testing}
+
+The compartment term enters the chain twice, and both entries are currently
+supported by a single pathosystem. Generalising ``detectable fraction by tissue
+compartment'' across pathosystems is the next well-defined gap, and it is
+tractable: it requires paired localisation and recovery assays on the same
+lots, not a new technique. Until it is done, the compartment multipliers in
+Table~\ref{tab:parameters} remain \provPrior{}, and the paper's claims about
+embryo-borne populations are mechanistic arguments supported by two title-level
+findings rather than quantified effects.
+
+\subsection{Standards translation}
+
+Framing the output against ISTA validated-method structure and EPPO PM~7/98
+performance characteristics is not packaging. A sampling recommendation
+expressed as a nomogram over lot age and storage condition is an object a
+standards committee can evaluate, amend and adopt; the same content expressed
+as a set of fitted parameters is not. The binding-constraint diagnosis is
+particularly suited to this audience: telling an accreditation body that in a
+defined region of the storage space \emph{no} sample size meets a
+\SI{5}{\percent} consumer's-risk target is a statement about method validation
+requirements, not about sampling.
+
+\subsection{Limitations}
+
+These are stated here rather than conceded in review.
+
+\begin{enumerate}
+  \item \textbf{The epidemiological threshold is a secondary citation.} The
+    entire risk model is anchored to it. The primary source must be read before
+    the numbers in Section~\ref{sec:results} are quoted, and both the
+    \num{e4} and \num{e5} bounds are carried through the analysis because the
+    choice between them shifts every curve.
+  \item \textbf{The clustering parameter $\rho$ is assumed.} Direction certain,
+    magnitude unknown over a fivefold range. This bounds the paper's claim to a
+    structural one.
+  \item \textbf{The $z$-values are borrowed by analogy} from desiccation-survival
+    and seed-physiology work. No phytobacterial seed-storage value exists to
+    cite.
+  \item \textbf{The structural parallel between Ellis--Roberts and a Bigelow
+    secondary model is our own argument}, not a cited published result, and is
+    presented as such.
+  \item \textbf{The gap claims rest on a structured but non-systematic search}
+    until the database queries of Supplementary Methods~S1 are run and
+    recorded. They must then be stated as bounded rather than absolute.
+  \item \textbf{Heterogeneity across any extracted corpus will be large.} This
+    is an evidence map with exploratory fitting, not a precision meta-analysis,
+    and if fewer than approximately eight time-resolved series survive
+    screening it should be read as a set of priors for the risk model.
+  \item \textbf{Arm~A's outputs are currently produced from prior and
+    unverified parameters} and are labelled accordingly throughout.
+\end{enumerate}
+
+\subsection{Next steps}
+
+Three, in order of cost. First, Arm~B, which supplies the decay parameters and
+the $a_{w,\min}$ value the model currently assumes. Second, replication of the
+genebank retrospective across pathogens and genebanks: the
+\citet{BlockShepherd2008} design used 625 lots for one pathogen and is
+directly replicable, and it is the cheapest route to real long-horizon data.
+Third, a bacterial seed-health survey of farmer-saved lots, where the regional
+literature is almost entirely fungal and where lots of unknown age and storage
+history are the norm --- which is to say, where the nomogram's conservative
+reading would have to be used and where its value is highest.

@@ -1,0 +1,5 @@
+model,aic,key_parameters,data_status
+bigelow,97.6092207582946,z_temp_C=16.16; z_moisture_pct=3.8162,SIMULATED
+arrhenius,222.90090433832,Ea_J_per_mol=91592,SIMULATED
+ratkowsky,-65.8556496746324,b=0.092659; T_min_C=10.114; aw_min=0.32624,SIMULATED
+belehradek,98.3730638354656,a=1e-12; T_min_C=-60; d=6,SIMULATED

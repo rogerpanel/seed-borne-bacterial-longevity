@@ -1,0 +1,223 @@
+\section{Results and implementation}
+\label{sec:results}
+
+\provisionalstamp
+
+\subsection{Parameter provenance}
+
+\begin{table}[tbp]
+  \centering
+  \caption[Risk-model parameters and their provenance]{%
+    \textbf{Every parameter of the risk-coupling model, with its provenance
+    tag.} Generated directly from the model's own parameter table, so the
+    published provenance cannot drift from the provenance the model ran with.
+    Of \ProvTotal{} parameters, \ProvPUBLIC{} is read from a retrieved source,
+    \ProvPRIOR{} are reasoned assumptions and \ProvUNVERIFIED{} are quoted from
+    secondary citations or unconfirmed. Justifications for each are in
+    Supplementary Table~S1.}
+  \label{tab:parameters}
+  \small
+  \begin{tabular}{llll}
+    \toprule
+    Parameter & Value & Units & Provenance \\
+    \midrule
+    % The generated file deliberately omits the final row separator: a file
+    % that ENDS in \\ breaks the \input, because TeX scans past the end of the
+    % file for the optional argument of \\ and meets \bottomrule. The parent
+    % supplies the terminator instead.
+    \input{data/_table_parameters}\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:parameters} is the honest statement of where this model stands.
+The structure of the chain is settled; the numbers are not. The four
+\provUnverified{} entries are the infection threshold, the assay limit of
+detection for a seed macerate, and the two $z$-values. Each is identified in
+Section~\ref{sec:discussion} with what it would take to fix it and what changes
+if it moves.
+
+\subsection{Fitted decay parameters and model selection}
+
+\begin{figure*}[tbp]
+  \centering
+  \input{figures/fig2_survival}
+  \caption[Fitted survival curves and model selection]{%
+    \textbf{Fitted survival curves across the storage space, with censoring
+    made visible.} Six storage conditions spanning temperature and seed
+    moisture content. Grey lines are the six candidate primary models; the
+    heavy line is the AICc-selected model in that condition. Filled circles are
+    observed values; \textbf{open triangles sitting on the detection limit are
+    left-censored observations, not measurements of zero} --- the distinct mark
+    is the visual statement that non-detections were modelled rather than
+    discarded, which is the single methodological choice that most changes the
+    fitted rates. Dashed line, the \SI{e4}{\cfu\per\gram} epidemiological
+    threshold; dotted line, the assay detection limit.
+    \ifphytoprovisional\textbf{[\phytostatus{} parameters --- illustrative.]}\fi}
+  \label{fig:survival}
+\end{figure*}
+
+Across \SeriesFitted{} fitted series, the AICc-selected model was
+\BestModelName{} in \BestModelCount{} series, and a non-log-linear form won in
+\NonLogLinearCount{} of \SeriesFitted{} (\NonLogLinearPct{}\%).
+Figure~\ref{fig:survival} shows the pattern that drives this. At low moisture
+and low temperature the decline is slow and close to log-linear over the
+observation window; as moisture and temperature rise, a tail or a biphasic
+shape wins, and the curve flattens onto a floor well above sterility.
+
+That floor is the result with consequences. It is the quantitative signature of
+the resistant or non-culturable subpopulation, and it means that a straight
+line extrapolated from early sampling times would badly under-predict how long
+a lot remains above the infection threshold. The warm, moist panels of
+Figure~\ref{fig:survival} make the point visible: the population falls through
+three logs within weeks and then stops falling, with the left-censored
+observations accumulating on the detection limit while the fitted curve
+asserts --- correctly, if the VBNC evidence is taken seriously --- that cells
+remain.
+
+\subsection{Temperature and moisture dependence}
+
+Among the four secondary forms, \SecondaryBest{} achieved the lowest AIC. The
+Bigelow fit, which is the form the risk model consumes, returned
+\BigelowParams{}. The Ratkowsky fit returns $a_{w,\min}$, the water activity
+below which inactivation effectively ceases, which is the parameter that
+decides whether ultra-dry genebank storage controls the pathogen or merely
+preserves it alongside the seed.
+
+The Ellis--Roberts co-parameterisation of Section~\ref{sec:er} places seed and
+pathogen longevity on one axis. Across \ERConditionsTotal{} storage conditions,
+the pathogen outlasted commercial germination in \ERPathogenOutlasts{}
+(\ERPathogenOutlastsPct{}\%). At
+\SI{\ERSeedLongevityColdTemp}{\celsius} and \ERSeedLongevityColdMoisture{}\%
+seed moisture, fitted seed longevity to the commercial germination standard was
+\ERSeedLongevityColdYears{} years. The practical reading is that the two
+expiries are of the same order, which is precisely why they must be modelled
+jointly: in the conditions where a genebank accession stays viable longest, so
+does its pathogen.
+
+\subsection{The consumer's-risk surface}
+
+\begin{figure*}[tbp]
+  \centering
+  \input{figures/fig3_risk_surface}
+  \caption[Consumer's risk against lot age]{%
+    \textbf{Consumer's risk rises with lot age, and raising pool size costs
+    risk.} Each panel is a pool size $k$; each curve a sample size $n$.
+    Consumer's risk is the probability that a lot exceeding the infection
+    threshold passes its health test. The dashed horizontal line is the
+    \SI{5}{\percent} target. \textbf{The shaded region is not a region of low
+    risk: it is where the lot has fallen below the infection threshold, so
+    consumer's risk is undefined rather than small.} The boundary is taken from
+    the fitted decline, not drawn by eye. Reading the unshaded region alone,
+    risk at fixed $n$ \emph{increases} with age, because a declining population
+    means lower prevalence and lower prevalence is harder to detect.
+    \ifphytoprovisional\textbf{[\phytostatus{} parameters --- illustrative.]}\fi}
+  \label{fig:risk}
+\end{figure*}
+
+Figure~\ref{fig:risk} carries the paper's least intuitive finding. Within the
+region where a lot remains epidemiologically dangerous, consumer's risk at
+fixed sample size does not fall with age --- it climbs, and steeply. At
+\SI{15}{\celsius} and \SI{8}{\percent} seed moisture the lot crosses below the
+infection threshold at \CrossAgeFifteenEight{} years; before that crossing, the
+ISTA 7-034 minimum of 400 seeds has already lost control of consumer's risk
+entirely, and even the de facto 30,000-seed test degrades steadily.
+
+Increasing pool size, the standard response to throughput pressure, moves every
+curve upward: $k = 5000$ at $n = \num{30000}$ carries visibly more consumer's
+risk than $k = 50$ at the same $n$. Pooling buys throughput and pays for it in
+risk, and the exchange rate is now quantified rather than assumed negligible.
+
+\subsection{Required sample size as a function of lot age}
+
+\begin{figure*}[tbp]
+  \centering
+  \input{figures/fig4_nomogram}
+  \caption[Revised sample-size nomogram]{%
+    \textbf{Revised sample-size nomogram: seeds required to hold consumer's
+    risk at \SI{5}{\percent}, by lot age.}
+    \textbf{(a)} by storage temperature at \SI{5}{\percent} seed moisture;
+    \textbf{(b)} by seed moisture at \SI{5}{\celsius}. The nomogram is used
+    directly: read across from lot age and storage condition, read up to the
+    required sample. Reference lines mark the ISTA 7-034 minimum of 400 seeds
+    and the de facto 30,000-seed vegetable-seed test. A curve that ends
+    mid-panel has not run out of data --- beyond that age the lot is below the
+    infection threshold and no sample is required.
+    \ifphytoprovisional\textbf{[\phytostatus{} parameters --- illustrative.]}\fi}
+  \label{fig:nomogram}
+\end{figure*}
+
+Figure~\ref{fig:nomogram} is the deliverable. Under cool dry storage
+(\SI{5}{\celsius}, \SI{5}{\percent} seed moisture) the required sample rises
+from \NomoDryColdAgeZero{} seeds at harvest to \NomoDryColdOldest{} seeds at
+\NomoDryColdOldestAge{} years --- a fivefold increase driven by nothing but the
+passage of time. Warmer storage raises the requirement faster but for a shorter
+window, because the lot crosses below the threshold sooner; the curves for
+\SI{15}{\celsius} and \SI{25}{\celsius} are steeper and stop earlier. Across
+the \NomoConditionsTotal{} conditions in which a sample is required at all,
+\NomoExceedsPractice{} exceeds the de facto 30,000-seed test and
+\NomoUnachievable{} are unachievable at any sample size; a further
+\NomoBelowThreshold{} grid points lie below the infection threshold and need no
+sample.
+
+The dry end is drawn deliberately, and it is the case that matters. At higher
+moisture a lot falls below the threshold within months and the question
+disappears. At low moisture and low temperature the lot stays dangerous for
+years and the required sample keeps growing. \textbf{Those are exactly the
+storage conditions that genebanks and commercial seed stores are engineered to
+maintain.}
+
+\subsection{Sensitivity to the clustering parameter}
+
+The assumption carrying the most weight is the intraclass correlation $\rho$.
+At a two-year lot held at \SI{5}{\celsius} and \SI{5}{\percent} moisture with
+$k = 250$, the required sample size runs from \RhoZeroN{} seeds at $\rho = 0$
+--- the binomial limit, which is current practice --- to \RhoMaxN{} seeds at
+$\rho = \RhoMax{}$, a factor of \RhoFold{}. At the assumed base case
+$\rho = 0.15$ it is \RhoBaseN{}.
+
+We report this in the main text rather than a supplement because it bounds what
+may be claimed. The \emph{direction} is certain: clustering can only inflate
+the required sample, so current practice understates it whatever the true
+$\rho$. The \emph{magnitude} is not, and a fivefold range is too wide to
+support a specific numeric recommendation. The recommendation this paper makes
+is therefore structural --- that lot age belongs in the sampling calculation
+--- and the specific numbers become quotable when $\rho$ is measured. That
+measurement is cheap relative to its leverage, which is the conclusion the EVPI
+analysis reaches independently.
+
+\subsection{Expected value of information}
+
+EVPI on sample size rises monotonically with lot age over the range examined,
+from roughly \num{1000} cost units per lot at harvest to approximately
+\num{19000} at twenty years, with the loss-minimising sample size under
+uncertainty rising from \num{1000} to \num{30000} seeds over the same span. The
+practical reading: for new lots, knowing more about the individual lot is worth
+little because almost any reasonable sample size performs adequately. For old
+lots it is worth a great deal, because the penalty for choosing wrongly has
+grown. Information about storage history is most valuable exactly where it is
+least often recorded.
+
+\subsection{Implementation}
+
+The analysis is implemented as a numbered, idempotent pipeline. The flagship
+risk model depends on no package beyond base \textsf{R}, so it reproduces on a
+bare runtime; a \textsf{Python} notebook reproduces Arm~A end to end on a free
+cloud runtime with no local installation. Where real data are absent, each
+script generates a design-faithful dataset from the priors of
+Table~\ref{tab:parameters} and labels every output \textsf{SIMULATED}, so that
+the pipeline can be executed and inspected before any measurement exists ---
+which is how the power analysis of Supplementary Figure~S8 is computed, and how
+the figures in this manuscript were produced.
+
+Two implementation findings are worth recording because they would have
+produced plausible-looking wrong results. First, grouping the storage factorial
+by \emph{measured} rather than \emph{target} moisture content places one record
+in each design cell, so no series reaches the four time points a decay fit
+requires and the secondary models silently receive an empty table. Second, an
+implementation of Equation~\eqref{eq:er} that is linear in $m$ rather than in
+$\log_{10} m$ --- the superseded form --- drives $\sigma$ to
+\num{e-38} days at \SI{11}{\percent} moisture and reports that the pathogen
+outlasts seed germination in every condition tested. Both failures present as
+findings rather than as errors, which is the argument for the run-time
+assertions of Section~\ref{sec:analysis} and for publishing the code.

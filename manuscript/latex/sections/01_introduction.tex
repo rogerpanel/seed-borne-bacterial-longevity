@@ -1,0 +1,110 @@
+\section{Introduction}
+\label{sec:intro}
+
+\subsection*{Durations exist, and they are extraordinary}
+
+The longest-running observation of a seed-borne phytopathogenic bacterium is
+also the field's most-cited and least-quantified. In a retrospective of the
+United States National Center for Genetic Resources Preservation cucurbit
+collection, \Acit{} was recovered by grow-out from 10 of 500 melon lots
+(\SI{2}{\percent}) and 10 of 125 watermelon lots (\SI{8}{\percent}), all held
+at \SI{\leq 5}{\celsius}. Seven of the ten melon positives were 35--40 years
+old; the oldest watermelon positive was 34 years, beating the previous record
+of 19 years. Typically one or two infected seedlings emerged per positive lot
+from 50--70 seeds planted \citep{BlockShepherd2008}.
+
+The field also has one hard epidemiological threshold: \num{e4}--\num{e5}
+colony-forming units per gram of carrot seed for \Xhc{} to establish
+populations and cause bacterial blight \citep{Umesh1998}.\unver{The
+\citet{Umesh1998} threshold is quoted \emph{as cited in} the ISHI-Veg 2019
+validation report; the primary paper was not obtained. It is load-bearing for
+the entire risk model and must be read before submission. Both bounds are
+carried: \num{e4} as the base case, \num{e5} as the sensitivity alternative.}
+
+Put those two facts together and the consequence is immediate. A threshold plus
+a decay curve yields a \emph{time to risk}, which is a decision variable. A
+duration alone is a description. The field has fifty years of descriptions.
+
+\subsection*{The kinetics are missing, and the reason is structural}
+
+Three forces keep them missing, and naming them matters because they determine
+what a fix must look like.
+
+\emph{First, the endpoints are incommensurable.} Presence/absence grow-out,
+$\log_{10}$ CFU per gram, and qPCR copy numbers with or without viability
+gating are used interchangeably across the literature. They are not
+interchangeable: they measure different populations, and no conversion between
+them is defensible without a paired calibration that has not been published.
+
+\emph{Second, the viable-but-nonculturable state makes culture-based death
+dates upper bounds on culturability rather than estimates of inoculum
+extinction.} \Cmm{} is recoverable in a VBNC state from tomato seed
+\citep{Tancos2018}, and \citet{BlockShepherd2008} observed the phenomenon
+directly: dilution plating failed on 37- and 38-year-old melon lots while
+immunostrips and grow-out both confirmed live bacteria. A study that reports
+the last day of culturability has reported a property of its assay.
+
+\emph{Third, nobody has imported the toolkit that solved this exact problem
+next door.} Food microbiology has fitted non-log-linear survivor curves for
+three decades: GInaFiT implements ten shapes \citep{Geeraerd2005}, and the
+\textsf{R} package \textsf{bioinactivation} provides Bigelow, Arrhenius,
+Geeraerd, Metselaar, Weibull--Mafart and Weibull--Peleg primaries with
+isothermal, dynamic and MCMC interfaces \citep{Garre2017}. Human-pathogen
+survival in soil has been meta-analysed repeatedly and parameterised for
+quantitative microbial risk assessment. The plant-pathogen equivalent has, as
+far as we could establish, never been attempted.\unver{This absence rests on a
+structured but non-systematic search. Before publication the Scopus and Web of
+Science strings in Supplementary Methods~S1 must be run and their hit counts
+and dates recorded, and the claim stated as bounded --- ``no such model was
+identified by a systematic search with the strings and dates given'' --- rather
+than as an absolute.}
+
+\subsection*{Localisation controls survival and detection at once}
+
+Tissue localisation is not a refinement. Embryo localisation enhances \Acit{}
+survival in watermelon seed \citep{Dutta2016} and separately reduces detection
+efficiency in seed health testing \citep{DuttaDetection}.\unver{Both title
+claims are verifiable from indexing; the internal per-compartment population
+sizes were not retrievable, so the survival multiplier $c_{\mathrm{comp}}$ and
+the detectability multiplier $d_{\mathrm{comp}}$ in Table~\ref{tab:parameters}
+are assumed and sensitivity-analysed.} In bean, \Xcf{} enters through the
+funiculus vasculature, the micropyle and the testa, sitting in the micropyle
+cavity and the tracheid bar below the hilum at 17 days post-anthesis, and in
+testa parenchyma and cotyledons at 40 days in symptomatic seed
+\citep{Darrasse2018}. Because the pathogen reaches the embryo through
+vasculature and the micropyle, surface disinfection cannot clear it --- which
+mechanistically explains the persistent failure of seed treatments.
+
+The consequence for modelling is the one this paper is built on: a compartment
+that raises survival and lowers detectability cannot be averaged over, because
+averaging cancels two effects that act in the same direction on risk. Where the
+pathogen is hardest to kill is also where it is hardest to find.
+
+\subsection*{What this paper does}
+
+ISTA method 7-034 states that the final sample size depends on ``the tolerance
+standard and the detection limit''. It specifies a minimum of 400 seeds, a
+maximum of 20 seeds per \SI{90}{\milli\metre} plate, incubation for five days
+at \SI{25 \pm 2}{\celsius} in darkness, subculture of at least six suspect
+colonies per subsample, and confirmation by TaqMan qPCR with an internal
+control --- and it gives no numeric tolerance value and makes no zero-tolerance
+statement \citep{ISTA2026}. That is a standards body writing an open
+invitation.
+
+Current practice answers it with binomial arithmetic,
+$n = \ln(1-C)/\ln(1-p)$, which at $p=\num{0.001}$ and $C=\SI{95}{\percent}$
+returns $n \approx \num{2995}$ --- the ``3,000 seeds for \SI{95}{\percent}
+detection at \SI{0.1}{\percent} prevalence'' figure in circulation --- and at
+$p=\num{0.0001}$ returns $n \approx \num{29956}$, which is why 30,000-seed
+tests are the de facto standard for \textit{Clavibacter} and
+\textit{Xanthomonas} in vegetable seed. That formula contains no pathogen
+biology, no storage history and no assay performance. It assumes the lot's
+prevalence is a fixed property rather than a declining one.
+
+We (i) fit the primary-model family to seed survival data with censoring
+handled explicitly; (ii) couple the fitted decline to detection probability,
+pool size, lot tolerance and sample size through beta-binomial and
+group-testing layers parameterised from published ring-test data; (iii) report
+an expected-value-of-information analysis on sample size; and (iv) deliver a
+revised sample-size nomogram as a function of lot age. Figure~\ref{fig:framework}
+sets out the whole architecture and the relationships among its parts.

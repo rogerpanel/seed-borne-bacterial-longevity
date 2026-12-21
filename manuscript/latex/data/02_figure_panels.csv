@@ -1,0 +1,7 @@
+panel,series_id,moisture_pct,temp_C,tissue_compartment,best_aicc,delta_aicc_2nd,n_obs,data_status
+1,SIMULATED_STORAGE_TRIAL|LOT_5_-20|perisperm_endosperm,5,-20,perisperm_endosperm,loglinear,1.22769380491683,27,SIMULATED
+2,SIMULATED_STORAGE_TRIAL|LOT_5_15|perisperm_endosperm,5,15,perisperm_endosperm,weibull_mafart,1.45311318533459e-10,27,SIMULATED
+3,SIMULATED_STORAGE_TRIAL|LOT_5_35|perisperm_endosperm,5,35,perisperm_endosperm,weibull_mafart,1.37721567483595e-09,27,SIMULATED
+4,SIMULATED_STORAGE_TRIAL|LOT_14_-20|perisperm_endosperm,14,-20,perisperm_endosperm,loglinear_tail,2.50615682673606,27,SIMULATED
+5,SIMULATED_STORAGE_TRIAL|LOT_14_15|perisperm_endosperm,14,15,perisperm_endosperm,loglinear_tail,1.63330171064193,27,SIMULATED
+6,SIMULATED_STORAGE_TRIAL|LOT_14_35|perisperm_endosperm,14,35,perisperm_endosperm,biphasic,4.3295596964695,27,SIMULATED

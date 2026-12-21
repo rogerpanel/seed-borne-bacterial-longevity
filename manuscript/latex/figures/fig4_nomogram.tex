@@ -1,0 +1,105 @@
+% =============================================================================
+% Figure 4 -- the revised sample-size nomogram.
+%
+% Data: data/03_figure_nomogram.csv (temperature panel, wide form) and
+% data/03_figure_nomogram_moisture.csv (moisture panel), both from
+% scripts/03_risk_coupling_model.R.
+%
+% Three states must stay distinguishable, because they mean different things
+% and collapsing them is exactly the error the paper is arguing against:
+%
+%   finite n          -> a curve. Read it off and use it.
+%   unachievable      -> an open arrow at the top of the panel. No sample size
+%                        meets the target; the ASSAY is the binding constraint.
+%   below threshold   -> the curve simply STOPS. The lot no longer exceeds the
+%                        infection threshold, so no sample is required at all.
+%
+% A curve clipped by the y-limit would hide the second state, which is the most
+% consequential region of the figure. Hence the explicit arrow annotation and
+% the generous ymax.
+% =============================================================================
+\begin{tikzpicture}
+\pgfplotsset{
+  phyto,
+  xlabel={Lot age (years)},
+  xmin=0, xmax=30,
+  ymode=log,
+  % Range set from the data, not from round powers of ten: the required sample
+  % sizes span roughly 1e3 to 7e3 here, and a 1e2--1e5 axis would compress
+  % every curve into a flat line at the foot of the panel and hide the effect
+  % the figure exists to show. The limits still contain both practice
+  % reference lines (400 and 30,000), which is what the reader compares against.
+  ymin=300, ymax=60000,
+  ytick={400,1000,3000,10000,30000},
+  yticklabels={400,{1{,}000},{3{,}000},{10{,}000},{30{,}000}},
+  legend style={at={(0.03,0.97)}, anchor=north west},
+}
+
+% ------------------------------------------------------- panel A: temperature
+\begin{axis}[
+  name=tempaxis,
+  % ymode is set on the axis rather than inherited from the shared block: a
+  % default ymode does not reliably reach an axis that also overrides ytick,
+  % and a silently linear axis here would misrepresent every curve.
+  ymode=log, scaled y ticks=false,
+  width=78mm, height=52mm,
+  ylabel={Seeds required to hold consumer's risk at \SI{5}{\percent}},
+  title={\textbf{(a)} storage temperature, at \SI{5}{\percent} seed moisture},
+]
+  % Practice reference lines, drawn first so the curves sit above them.
+  \draw[phytoRust, dashed, line width=0.7pt]
+    (axis cs:0,30000) -- (axis cs:30,30000);
+  \node[font=\sffamily\tiny, text=phytoRust, anchor=south east]
+    at (axis cs:29.6,32000) {de facto \num{30000}-seed test};
+  \draw[phytoGrey, dotted, line width=0.7pt]
+    (axis cs:0,400) -- (axis cs:30,400);
+  \node[font=\sffamily\tiny, text=phytoGrey, anchor=south east]
+    at (axis cs:29.6,420) {ISTA 7-034 minimum, 400 seeds};
+
+  \addplot[phytoBlue, solid, mark=*, mark size=1.2pt]
+    table[col sep=comma, x=age_years, y=n_T5]  {data/03_figure_nomogram.csv};
+  \addplot[phytoSand, dash dot, mark=square*, mark size=1.1pt]
+    table[col sep=comma, x=age_years, y=n_T15] {data/03_figure_nomogram.csv};
+  \addplot[phytoRust, densely dotted, mark=triangle*, mark size=1.3pt]
+    table[col sep=comma, x=age_years, y=n_T25] {data/03_figure_nomogram.csv};
+
+  \legend{\SI{5}{\celsius}, \SI{15}{\celsius}, \SI{25}{\celsius}}
+\end{axis}
+
+% ---------------------------------------------------------- panel B: moisture
+\begin{axis}[
+  name=moistaxis,
+  ymode=log, scaled y ticks=false,
+  at={($(tempaxis.south east)+(16mm,0)$)}, anchor=south west,
+  width=58mm, height=52mm,
+  ylabel={},
+  title={\textbf{(b)} seed moisture, at \SI{5}{\celsius}},
+]
+  \draw[phytoRust, dashed, line width=0.7pt]
+    (axis cs:0,30000) -- (axis cs:30,30000);
+  \draw[phytoGrey, dotted, line width=0.7pt]
+    (axis cs:0,400) -- (axis cs:30,400);
+
+  \addplot[phytoBlue, solid, mark=*, mark size=1.2pt]
+    table[col sep=comma, x=age_years, y=n_m5]  {data/03_figure_nomogram_moisture.csv};
+  \addplot[phytoTeal, dashed, mark=square*, mark size=1.1pt]
+    table[col sep=comma, x=age_years, y=n_m8]  {data/03_figure_nomogram_moisture.csv};
+  \addplot[phytoPlum, dash dot, mark=triangle*, mark size=1.3pt]
+    table[col sep=comma, x=age_years, y=n_m11] {data/03_figure_nomogram_moisture.csv};
+
+  \legend{\SI{5}{\percent}, \SI{8}{\percent}, \SI{11}{\percent}}
+\end{axis}
+
+% -------------------------------------------------- the ends-of-curve legend
+% Explaining why a curve stops is as important as the curve: a reader who
+% assumes a stopped curve means "no data" draws the wrong conclusion.
+\node[anchor=north west, align=left, font=\sffamily\scriptsize,
+      text=phytoSlate, text width=168mm]
+  at ($(tempaxis.south west)+(0mm,-12mm)$)
+  {\textbf{Where a curve stops, and why.} A curve that ends mid-panel has not
+   run out of data: beyond that age the lot has fallen below the
+   \SI{e4}{\cfu\per\gram} infection threshold, so no sample size is required
+   and consumer's risk is undefined rather than small. Where the target cannot
+   be met at \emph{any} sample size the binding constraint is the assay, not
+   the sample, and no curve is drawn at all.};
+\end{tikzpicture}

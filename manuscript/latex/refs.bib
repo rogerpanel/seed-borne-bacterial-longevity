@@ -1,0 +1,215 @@
+% =============================================================================
+% refs.bib
+%
+% VERIFICATION STATUS. Entries carry a `note` field recording how far each was
+% checked in the scoping pass. Three levels are used, and they are not
+% interchangeable:
+%
+%   OPEN     -- the source was retrieved and read.
+%   INDEXED  -- title, venue and identifier confirmed from indexing; the
+%               numeric content was NOT read.
+%   SECONDARY-- known only through a citation in another document.
+%
+% Do not promote an entry's level without reading the source. Several entries
+% are deliberately incomplete (missing volume, pages or year) because inventing
+% those fields would be worse than leaving them visibly absent.
+% =============================================================================
+
+@article{BlockShepherd2008,
+  author  = {Block, C. C. and Shepherd, L. M.},
+  title   = {Long-term survival and seed transmission of {Acidovorax avenae}
+             subsp. {citrulli} in melon and watermelon seed},
+  journal = {Plant Health Progress},
+  year    = {2008},
+  note    = {OPEN. Source of the 10/500 melon, 10/125 watermelon, >35-year and
+             37-/38-year VBNC observations used throughout.}
+}
+
+@article{Umesh1998,
+  author  = {Umesh, K. C. and others},
+  title   = {Infestation thresholds for {Xanthomonas} on carrot seed},
+  journal = {[to confirm]},
+  year    = {1998},
+  note    = {SECONDARY. Known only as cited in the ISHI-Veg 2019 Xhc TaqMan
+             validation report. Supplies the 1e4--1e5 CFU/g infection
+             threshold, which anchors the entire risk model. The primary paper
+             must be obtained and this entry completed before submission.}
+}
+
+@article{Dutta2016,
+  author  = {Dutta, B. and Avci, U. and Hahn, M. G. and Walcott, R. R.},
+  title   = {Location of {Acidovorax citrulli} in infested watermelon seeds is
+             influenced by the pathway of bacterial invasion},
+  journal = {Phytopathology},
+  year    = {2016},
+  doi     = {10.1094/PHYTO-09-15-0232-R},
+  note    = {INDEXED. Title claim on embryo localisation and survival is
+             confirmed from indexing; internal per-compartment population
+             values were not retrievable and are not used.}
+}
+
+@article{DuttaDetection,
+  author  = {Dutta, B. and others},
+  title   = {Location of {Acidovorax citrulli} in watermelon seeds affects the
+             efficiency of pathogen detection by seed health testing},
+  journal = {[to confirm]},
+  year    = {n.d.},
+  note    = {INDEXED. Year not confirmed; recorded as n.d. rather than guessed.
+             A bracketed placeholder in the year field breaks natbib's
+             author-year parsing and silently yields an undefined citation.
+             Supports the detectability multiplier as a mechanism;
+             the magnitude is assumed, not taken from this source.}
+}
+
+@article{Darrasse2018,
+  author  = {Darrasse, A. and others},
+  title   = {Niches and routes of transmission of {Xanthomonas citri} pv.
+             {fuscans} to bean seeds},
+  journal = {Plant and Soil},
+  year    = {2018},
+  doi     = {10.1007/s11104-017-3329-3},
+  note    = {INDEXED. Source of the entry-route and timing description in the
+             Introduction.}
+}
+
+@article{Tancos2018,
+  author  = {Tancos, M. A. and others},
+  title   = {Detection of {Clavibacter michiganensis} subsp. {michiganensis} in
+             viable but nonculturable state from tomato seed using improved
+             {qPCR}},
+  journal = {PLoS ONE},
+  volume  = {13},
+  number  = {5},
+  pages   = {e0196525},
+  year    = {2018},
+  doi     = {10.1371/journal.pone.0196525},
+  note    = {INDEXED. Author attribution not confirmed against the journal
+             record; verify the author list before submission.}
+}
+
+@article{Geeraerd2005,
+  author  = {Geeraerd, A. H. and Valdramidis, V. P. and Van Impe, J. F.},
+  title   = {{GInaFiT}, a freeware tool to assess non-log-linear microbial
+             survivor curves},
+  journal = {International Journal of Food Microbiology},
+  volume  = {102},
+  pages   = {95--105},
+  year    = {2005},
+  note    = {OPEN.}
+}
+
+@misc{Garre2017,
+  author       = {Garre, A. and Fernandez, P. S. and Egea, J. A.},
+  title        = {bioinactivation: Simulation of Dynamic Microbial Inactivation},
+  howpublished = {\textsf{R} package},
+  year         = {2017},
+  note         = {INDEXED. Confirm the current CRAN status and version: the
+                  package has been archived and reinstated in the past.}
+}
+
+@article{EllisRoberts1980,
+  author  = {Ellis, R. H. and Roberts, E. H.},
+  title   = {Improved equations for the prediction of seed longevity},
+  journal = {Annals of Botany},
+  year    = {1980},
+  note    = {INDEXED. Cited for the functional form of the improved viability
+             equation. Confirm volume and pages; the species constants used in
+             this work are placeholders, not values from this source.}
+}
+
+@misc{ISTA2026,
+  author       = {{International Seed Testing Association}},
+  title        = {International Rules for Seed Testing, Chapter 7, method 7-034},
+  year         = {2026},
+  howpublished = {ISTA},
+  note         = {OPEN. The minimum of 400 seeds, the 20-seeds-per-plate
+                  maximum, the 5 days at 25 +/- 2 C, the six-colony subculture
+                  requirement, and the absence of any numeric tolerance value
+                  were read directly from the method PDF.}
+}
+
+@misc{ISTA2025Sampling,
+  author       = {{International Seed Testing Association}},
+  title        = {International Rules for Seed Testing, Chapter 2: Sampling},
+  year         = {2025},
+  howpublished = {ISTA},
+  note         = {OPEN as a document; the species-specific working-sample cap
+                  has NOT been read off it and is a placeholder in the model.}
+}
+
+@misc{ISTA2025Xhc,
+  author       = {{International Seed Testing Association}},
+  title        = {International Rules for Seed Testing, method 7-020: detection
+                  of {Xanthomonas hortorum} pv. {carotae} in carrot seed},
+  year         = {2025},
+  howpublished = {ISTA},
+  note         = {OPEN.}
+}
+
+@misc{ISHI2019,
+  author       = {{ISHI-Veg, International Seed Federation}},
+  title        = {Validation report: detection of {Xanthomonas hortorum} pv.
+                  {carotae} on carrot seed by {TaqMan PCR}},
+  year         = {2019},
+  howpublished = {International Seed Federation},
+  note         = {OPEN. Design facts used here (11 laboratories, 5 countries,
+                  50 coded samples, Cq <= 32 positive call, 2/650 invalid) were
+                  read from the report. The per-sample sensitivity and
+                  specificity VALUES are our priors, not figures from the
+                  report, until the per-laboratory tables are tabulated.}
+}
+
+@misc{ISHI2021,
+  author       = {{ISHI-Veg, International Seed Federation}},
+  title        = {Comparative test report: carrot {Xhc} dilution plating versus
+                  {qPCR}},
+  year         = {2021},
+  howpublished = {International Seed Federation},
+  note         = {OPEN.}
+}
+
+@misc{EPPO2014,
+  author       = {{EPPO}},
+  title        = {{PM 7/98 (2)} Specific requirements for laboratories
+                  preparing accreditation for a plant pest diagnostic activity},
+  year         = {2014},
+  howpublished = {EPPO Bulletin},
+  note         = {INDEXED. The retrievable copy is the second edition; confirm
+                  the current revision before submission.}
+}
+
+@article{TempleDuToit2020,
+  author  = {Temple, T. N. and du Toit, L. J.},
+  title   = {Distribution of {Xanthomonas hortorum} pv. {carotae} populations
+             in naturally infested carrot seed lots},
+  journal = {Plant Disease},
+  year    = {2020},
+  doi     = {10.1094/PDIS-12-19-2674-RE},
+  note    = {INDEXED, NOT RETRIEVED. This is the source that would pin down the
+             clustering parameter rho, which the sensitivity analysis shows
+             moves the required sample size by a factor of five. Obtaining it is
+             the highest-value single retrieval remaining.}
+}
+
+@article{Kuan1999,
+  author  = {Kuan, T.-L.},
+  title   = {Sampling in seed health testing},
+  journal = {Phytopathology},
+  volume  = {89},
+  number  = {11},
+  pages   = {1084},
+  year    = {1999},
+  note    = {INDEXED. The canonical statistical treatment; PDF not read.}
+}
+
+@article{SchusterCoyne1974,
+  author  = {Schuster, M. L. and Coyne, D. P.},
+  title   = {Survival mechanisms of phytopathogenic bacteria},
+  journal = {Annual Review of Phytopathology},
+  volume  = {12},
+  pages   = {199--221},
+  year    = {1974},
+  doi     = {10.1146/annurev.py.12.090174.001215},
+  note    = {INDEXED. Expected to carry the per-species "years in seed" table;
+             host was network-blocked in the scoping pass.}
+}
