@@ -173,6 +173,21 @@ if (!is.null(sec) && nrow(sec)) {
   big <- sec$key_parameters[sec$model == "bigelow"]
   add("BigelowParams", if (length(big)) gsub("_", "\\\\_", big[1]) else
     "\\textsf{[not available]}")
+  # The individual z-values, parsed out of the key_parameters string, so the
+  # manuscript can typeset them as symbols rather than printing raw column
+  # names in a results paragraph.
+  pull <- function(txt, key) {
+    m <- regmatches(txt, regexpr(paste0(key, "=[-0-9.eE+]+"), txt))
+    if (!length(m)) return(NA_real_)
+    suppressWarnings(as.numeric(sub(paste0(key, "="), "", m)))
+  }
+  if (length(big)) {
+    add("BigelowZT", tex_num(pull(big[1], "z_temp_C"), 1))
+    add("BigelowZM", tex_num(pull(big[1], "z_moisture_pct"), 1))
+  } else {
+    add("BigelowZT", "\\textsf{[not available]}")
+    add("BigelowZM", "\\textsf{[not available]}")
+  }
 }
 
 er <- read_if("04_joined_time_to_threshold.csv")
