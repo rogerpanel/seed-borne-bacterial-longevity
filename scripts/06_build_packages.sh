@@ -114,7 +114,16 @@ if command -v pdftotext >/dev/null 2>&1; then
   pdftotext -q "$ANON/main.pdf" "$WORK/anon.txt" || true
   # Tokens that must NOT appear. Add real author surnames here before the first
   # real submission -- the placeholders below only catch the template state.
-  for pat in '\[Author One\]' '\[Author Two\]' 'github\.com/' 'Acknowledgements' \
+  # These patterns are derived from the identifying strings that actually
+  # appear in frontmatter.tex and the back matter. When the author block
+  # changes, THIS LIST MUST CHANGE WITH IT -- a check that greps for a
+  # placeholder the document no longer contains passes without testing
+  # anything, which is worse than no check at all. NB: match
+  # 'Friendship University', not "Peoples' Friendship" -- pdftotext renders
+  # the apostrophe as U+2019, which a one-byte '.' will not match.
+  for pat in 'Niambe' 'Obed' 'Kohol' 'RUDN' 'Friendship University' \
+             'Department of Soil Biology' 'corresponding author e-mail' \
+             '\[Author One\]' '\[Author Two\]' 'github\.com/' 'Acknowledgements' \
              '\[Department, Institution'; do
     if grep -qE "$pat" "$WORK/anon.txt"; then
       echo "[06]   LEAK: '$pat' appears in the anonymous PDF." >&2
