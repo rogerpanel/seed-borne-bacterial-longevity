@@ -1,0 +1,142 @@
+\section{Problem statement and preliminaries}
+\label{sec:problem}
+
+% -----------------------------------------------------------------------------
+% Figure 1 lives here, not in the Methods, because it is the map the reader
+% needs before any individual component is described. Placed as a full-width
+% float at the top of a page.
+% -----------------------------------------------------------------------------
+\begin{figure*}[tbp]
+  \centering
+  \resizebox{\textwidth}{!}{\input{figures/fig1_framework}}
+  \caption[Architectural framework of the study]{%
+    \textbf{Architectural framework of the study, and the relationships among
+    its parts.}
+    Four layers run top to bottom. \textsc{Evidence} is what exists: the
+    extraction corpus, the planned storage factorial (Arm~B), and three
+    standards and validation sources that are public and machine-retrievable.
+    \textsc{Estimation} converts observations into parameters, with censoring
+    handled in the likelihood rather than by discarding non-detections.
+    \textsc{Coupling} is the contribution: a chain from pathogen decline
+    through per-seed dose, infection probability, clustered lot prevalence and
+    pooled testing to consumer's risk, with each arrow labelled by the quantity
+    it carries. \textsc{Decision} is what a practitioner can act on.
+    Two elements are deliberately not layers. \emph{Tissue compartment} is
+    drawn once and wired into the chain twice --- multiplying $\delta$ in the
+    decline and $\Se$ in the pooled test --- because those two effects act in
+    the same direction on risk and averaging over compartment cancels them.
+    \emph{Governance} spans every layer: provenance tagging, the reduction
+    check that the chain returns the classical binomial formula in the
+    appropriate limit, the non-negativity assertion on EVPI, global sensitivity
+    analysis, and the data-status stamp carried by every output. The dashed
+    return path records that the two arms are not sequential: the EVPI analysis
+    in the decision layer determines which measurement the evidence layer
+    should acquire next.}
+  \label{fig:framework}
+\end{figure*}
+
+\subsection{The problem, stated formally}
+
+Let a seed lot of size $L$ be characterised at harvest by a pathogen load
+$N_0$, in CFU per gram of seed, and let it be stored for a time $t$ at
+temperature $T$ and seed moisture content $m$. Write $c$ for the tissue
+compartment in which the population resides. The lot is
+\emph{epidemiologically dangerous} at age $t$ if
+
+\begin{equation}
+  N(t \mid T, m, c) \;\geq\; N^{*},
+  \label{eq:dangerous}
+\end{equation}
+
+where $N^{*}$ is the infection threshold. A seed health test draws $n$ seeds,
+divides them into $\lfloor n/k \rfloor$ pools of $k$, and assays each pool. The
+test \emph{passes} the lot if no pool tests positive. Define
+
+\begin{equation}
+  \CR(n, k \mid t, T, m, c)
+  \;=\; \Pr\bigl(\text{lot passes} \;\big|\; N(t) \geq N^{*}\bigr),
+  \label{eq:cr}
+\end{equation}
+
+the \emph{consumer's risk}: the probability that a dangerous lot is released.
+The quantity practice needs, and which no publication supplies, is its inverse
+
+\begin{equation}
+  n^{*}(t, T, m)
+  \;=\; \min\bigl\{\, n : \CR(n, k \mid t, T, m, c) \leq \alpha \,\bigr\},
+  \label{eq:nstar}
+\end{equation}
+
+the sample size that holds consumer's risk at a target $\alpha$ for a lot of a
+given age and storage history.
+
+Three features of this statement do the work.
+
+\paragraph{$n^{*}$ depends on $t$, and current practice assumes it does not.}
+The binomial formula $n = \ln(1-C)/\ln(1-p)$ takes prevalence $p$ as given.
+Prevalence is not given: it is the image of a declining population under a
+dose--response map, and it therefore carries the lot's entire storage history.
+
+\paragraph{The dependence is not monotone in the direction intuition suggests.}
+An ageing lot loses load, so one expects risk to fall. But a lot that falls
+below $N^{*}$ leaves the domain of Equation~\eqref{eq:cr} entirely: consumer's
+risk becomes \emph{undefined}, not small, because there is no longer a
+dangerous lot to release. Within the region where the lot remains dangerous,
+declining load means lower prevalence, which means \emph{harder} detection and
+therefore \emph{higher} consumer's risk at fixed $n$. Ageing makes dangerous
+lots harder to catch. This is the central and counter-intuitive consequence of
+coupling, and Section~\ref{sec:results} shows where in the storage space it
+bites.
+
+\paragraph{$n^{*}$ can be infinite.}
+Per-test sensitivity, after dilution by pool size and attenuation by tissue
+localisation, places a ceiling on detection probability that no number of pools
+can overcome once prevalence is low enough. Reporting $n^{*} = \infty$ honestly
+--- rather than a large finite number --- is the statement that the
+\emph{assay}, not the sample, is the binding constraint, and that buying more
+seeds is not the remedy.
+
+\subsection{What must be assumed, and why it is declared here}
+
+This work rests on parameters of three distinct kinds, and conflating them
+would be the most serious error available to it. We therefore tag every
+parameter throughout the manuscript, the figures and the software:
+
+\begin{itemize}
+  \item \provPublic{} --- read from a source we retrieved and can cite to a
+    page or a table.
+  \item \provPrior{} --- assumed, with the reasoning stated, and
+    sensitivity-analysed.
+  \item \provUnverified{} --- quoted from a secondary citation, or not
+    confirmed at all.
+\end{itemize}
+
+Table~\ref{tab:parameters} gives the full set. Of \ProvTotal{} parameters in
+the risk model, \ProvPUBLIC{} is \provPublic{}, \ProvPRIOR{} are \provPrior{}
+and \ProvUNVERIFIED{} are \provUnverified{}. We state that ratio in the main
+text rather than in a supplement because it is the honest characterisation of
+the model's current epistemic status, and because the structure of the model
+--- which is the contribution --- is independent of it.
+
+\subsection{Preliminaries: the two severable arms}
+
+The study has two arms with very different resource requirements, and they are
+deliberately severable.
+
+\textbf{Arm~A}, the risk-coupling model, requires no laboratory. Every
+parameter is reachable from public sources: ISTA validated methods and sampling
+rules, ISHI-Veg inter-laboratory validation reports, the EPPO diagnostic
+validation database, genebank grow-out records, and values extracted from the
+published literature. Arm~A is complete and reproducible end to end today.
+
+\textbf{Arm~B}, the storage factorial, generates the decay data the field
+lacks: seed moisture content (5, 8, 11, \SI{14}{\percent} fresh weight)
+$\times$ storage temperature ($-20$, 5, 15, 25, \SI{35}{\celsius}) $\times$
+tissue compartment (testa, perisperm--endosperm, embryo), with at least nine
+log-spaced destructive samplings over 24--36 months, and with culture,
+viability-PCR and grow-out measured on the \emph{same} subsamples.
+
+Arm~A establishes what the parameters are worth knowing; Arm~B measures the
+ones Arm~A identifies as binding. The feedback path in
+Figure~\ref{fig:framework} is that relationship. The present manuscript reports
+Arm~A in full and the Arm~B design, analysis plan and power analysis.

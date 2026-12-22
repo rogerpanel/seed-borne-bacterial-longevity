@@ -1,0 +1,216 @@
+\section{Materials and methods}
+\label{sec:methods}
+
+\subsection{Literature extraction and the harmonised survival dataset}
+
+Candidate studies were identified by database search (Supplementary
+Methods~S1), screened against a PRISMA 2020 flow, and extracted to a fixed
+schema: study, DOI, pathogen, host, lot, storage temperature, seed moisture,
+relative humidity, tissue compartment, assay, time, response type and value,
+detection limit, censoring indicator, replication, seeds tested, extraction
+method and verification status.
+
+Two procedural commitments are worth stating because they bound what the corpus
+can support. Extraction is performed independently by two assessors and
+reconciled; values read from published figures are digitised twice with
+independent axis calibration and re-digitised if the two readings differ by
+more than $0.15\,\log_{10}$. And rows whose endpoint is incommensurable with
+$\log_{10}$ CFU per gram --- lot-level presence/absence proportions, threshold
+statements, assay invalidity rates --- are routed to a descriptive table rather
+than coerced onto a common scale. That refusal to coerce is deliberate: the
+incommensurability of endpoints is the field's core problem
+(Section~\ref{sec:intro}), and a pipeline that silently harmonised them would
+reproduce it.\unver{The number of extractable time-resolved series is not yet
+known. If fewer than approximately eight series survive screening, the fits are
+presented as illustrative priors for the risk model rather than as a
+meta-analysis. That decision rule is fixed in advance here rather than taken
+after seeing the count.}
+
+The curated dataset is deposited as a versioned archive. No open repository of
+phytobacterial survival time series exists, so the dataset is a citable output
+in its own right and may outlast the analysis built on it.
+
+\subsection{Primary inactivation models and censoring}
+\label{sec:primary}
+
+Six primary models are fitted to each series:
+
+\begin{align}
+  \text{log-linear:}\quad     &\log_{10} N(t) = \log_{10} N_0 - t/D, \\
+  \text{log-linear + tail:}\quad &\log_{10} N(t) = \log_{10}\!\left(
+      10^{\log_{10}N_0 - t/D} + 10^{\log_{10}N_{\mathrm{res}}}\right), \\
+  \text{Weibull--Mafart:}\quad &\log_{10} N(t) = \log_{10} N_0 - (t/\delta)^{p},
+    \label{eq:mafart}\\
+  \text{Weibull--Peleg:}\quad &\log_{10} N(t) = \log_{10} N_0 - b\,t^{\,n}, \\
+  \text{biphasic:}\quad       &\log_{10} N(t) = \log_{10} N_0 + \log_{10}\!\left[
+      (1-f)\,10^{-t/D_1} + f\,10^{-t/D_2}\right], \\
+  \text{Geeraerd:}\quad       &N(t) = (N_0 - N_{\mathrm{res}})
+      \frac{e^{-k_{\max}t}\,(1+C_0)}{1 + C_0 e^{-k_{\max}t}} + N_{\mathrm{res}},
+\end{align}
+
+with $C_0 = e^{k_{\max} S_l} - 1$ and $S_l$ the shoulder length.
+
+Fitting separates finding the optimum from scoring it, and the separation is
+load-bearing. Locating the basin uses \textsf{bioinactivation} where available,
+so that fits are traceable to a published maintained implementation rather than
+to our own algebra, with Levenberg--Marquardt (\textsf{minpack.lm}) and bounded
+\textsf{L-BFGS-B} fallbacks. Whichever engine succeeds, every model is then
+re-optimised and scored on one common objective: least squares on
+$\log_{10} N$ in which a left-censored observation contributes only when the
+prediction lies above the detection limit, the deterministic analogue of a
+Tobit likelihood. The optimiser is restarted from its own solution until it
+stops improving. Both steps exist because AICc compares models only if every
+model was scored on the same objective from an equally good optimum. They are
+not available in general: which engine a model reaches depends on whether it
+has a closed form and on which packages are installed, and the
+\textsf{nls}-family engines treat a censored observation as an exact value at
+the limit --- the practice this paper argues against. Scoring under the mixture
+compares engines as much as models, and the comparison then favours whichever
+form happened to get the better optimiser.
+
+Selection is by AICc, which corrects for the small $n$ characteristic of
+destructive-sampling designs; BIC is reported alongside because it is more
+conservative about the extra parameters in the biphasic and Geeraerd forms. We
+do not report a single selected model per series. Each series carries its
+confidence set, the models within $\Delta\mathrm{AICc} \le 2$ of the leader,
+and the tally across series is reported as summed Akaike weights as well as
+counts of wins. Two of the six forms are reparameterisations of one Weibull
+shape and converge to identical fits, so a rule that names one winner per
+series reports its own tie-breaking in those cases. Section~\ref{sec:results}
+gives the size of that effect on these data.
+
+We expect a tailed or biphasic shape to win, and on mechanistic rather than
+merely empirical grounds: a two-compartment culturable $\leftrightarrow$ VBNC
+structure is what the VBNC evidence implies, and the additive residual
+$N_{\mathrm{res}}$ is its operational representation. Without it a model
+predicts eventual sterility, which is flatly contradicted by 35-year survival
+on dried seed.
+
+\paragraph{Censoring.}
+This is where most of the field's implicit bias lives. Non-detections are
+left-censored at the detection limit, not recorded as zeros. ``Still positive
+when observation stopped'' is right-censored. Destructive sampling gives
+interval censoring between the last positive and the first negative occasion.
+A left-censored observation contributes to the likelihood only when the model
+predicts a value \emph{above} the limit; a prediction below the limit is
+consistent with the observation and must not be penalised. \textbf{Discarding
+non-detections biases every fitted rate towards slow decay}, because it removes
+precisely the observations that carry the information about how fast the
+population fell. As a model-free robustness check we additionally fit the
+interval-censored time-to-crossing directly, using parametric accelerated
+failure time models (Weibull, Gompertz, generalised gamma), which does not
+depend on which primary model won.
+
+\paragraph{Between-study variance as an estimand.}
+A mixed-effects extension places random effects for study and lot on
+$\log_{10}\delta$ in Equation~\eqref{eq:mafart}, so that heterogeneity in decay
+rate becomes a quantity to be estimated rather than noise to be averaged away.
+The censoring-aware version of this model is fitted in a Bayesian framework
+with explicit censoring in the likelihood; the frequentist version, which
+cannot represent censoring, is reported as a sensitivity analysis and labelled
+as such.
+
+\subsection{Secondary models in temperature and water activity}
+\label{sec:secondary}
+
+Four secondary forms are fitted to the per-condition $\delta$:
+
+\begin{align}
+  \text{Bigelow:}\quad   &\log_{10}\delta(T,m) = \log_{10}\delta_{\mathrm{ref}}
+     - \frac{T - T_{\mathrm{ref}}}{z_T} - \frac{m - m_{\mathrm{ref}}}{z_m},
+     \label{eq:bigelow}\\
+  \text{Arrhenius:}\quad &\ln k = \ln A - E_a/(R\,T_K), \\
+  \text{Ratkowsky:}\quad &\sqrt{k} = b\,(T - T_{\min})\sqrt{a_w - a_{w,\min}},
+     \label{eq:ratkowsky}\\
+  \text{B\v{e}lehr\'adek:}\quad &k = a\,(T - T_{\min})^{d},
+\end{align}
+
+with $k = 1/\delta$. The four differ in their behaviour near the lower
+temperature bound, which is exactly where seed storage operates, so the
+comparison is substantive rather than decorative. Equation~\eqref{eq:ratkowsky}
+carries the gamma-concept water-activity term and returns $a_{w,\min}$, the
+water activity below which inactivation effectively ceases. That parameter
+decides whether ultra-dry genebank storage is a control measure or merely
+preserves the pathogen along with the seed, and no published value exists for
+any phytobacterium on seed.
+
+\subsection{Co-parameterisation with the Ellis--Roberts viability equation}
+\label{sec:er}
+
+The improved Ellis--Roberts seed viability equation \citep{EllisRoberts1980}
+writes the probit of surviving fraction after $p$ days as $v = K_i - p/\sigma$,
+with
+
+\begin{equation}
+  \log_{10}\sigma = K_E - C_W \log_{10} m - C_H\,T - C_Q\,T^{2}.
+  \label{eq:er}
+\end{equation}
+
+Equation~\eqref{eq:er} is log-linear in temperature and in the logarithm of
+moisture content, and is therefore \emph{structurally} a Bigelow-type secondary
+model: compare Equation~\eqref{eq:bigelow}. \textbf{This structural parallel is
+our own argument, not a cited published result, and we present it as an
+argument.} Its consequence is practical: fitting Equation~\eqref{eq:er} to
+germination and the inactivation family to pathogen load over the same storage
+matrix puts seed longevity and pathogen longevity on a single time axis. The
+result is expressible as years until the lot falls below the infection
+threshold, against years until it falls below commercial germination --- and
+the sign of that difference tells a genebank curator whether the accession or
+the pathogen expires first.\unver{The $K_E$, $C_W$, $C_H$ and $C_Q$ species
+constants, and the statutory minimum germination for the species, are
+placeholders of the right order pending values from the seed-physiology
+literature.}
+
+\subsection{The risk-coupling chain}
+\label{sec:chain}
+
+The chain of Figure~\ref{fig:framework} is specified in full in
+Section~\ref{sec:analysis}. Its performance characteristics are benchmarked
+against EPPO PM~7/98, so that the output speaks the language diagnostic
+laboratories are accredited in rather than a language of our own
+invention.\unver{The current revision of PM~7/98 was not confirmed; the
+retrievable copy is the second edition.}
+
+\subsection{Storage factorial (Arm~B)}
+\label{sec:armb}
+
+Seed moisture content (5, 8, 11, \SI{14}{\percent} fresh weight, equilibrated
+over saturated salt solutions giving known equilibrium relative humidity)
+$\times$ storage temperature ($-20$, 5, 15, 25, \SI{35}{\celsius}) $\times$
+tissue compartment (seed coat/testa, perisperm--endosperm, embryo), with at
+least nine log-spaced destructive samplings to 24--36 months in sealed
+laminated-foil packets. Spacing is logarithmic because the practical power
+lever in inactivation experiments is the number and spacing of sampling times,
+not the number of replicates per time --- a point established by simulation in
+Supplementary Figure~S8 rather than asserted. Pathosystems are \Acit{} in
+watermelon and \Xcf{} in bean, both with established fluorescent-protein
+tooling and published localisation baselines.
+
+Culture, viability-PCR and grow-out transmission are measured on the \emph{same
+seed subsamples}, with germination assayed in parallel. Viability-PCR uses two
+rounds of propidium monoazide treatment, because single-round treatment is
+documented as incompletely suppressing dead-cell signal. We could locate no
+study performing all three assays on the same subsamples across a storage time
+series; that combination is the specific untested one, and it is what allows
+the hypothesis that \emph{storage age is an effect modifier on inter-assay
+agreement} to be tested rather than assumed.
+
+Power is computed by simulation from the fitted model rather than from
+closed-form expressions, because the response is censored and non-linear and no
+closed form applies.
+
+\subsection{Software, reproducibility and provenance}
+
+The analysis is implemented in \textsf{R}, with the flagship risk model written
+in base \textsf{R} alone so that it reproduces on a bare runtime with no
+package installation. A parallel \textsf{Python} implementation is provided and
+is checked against the \textsf{R} implementation by asserting that both reduce
+to the classical binomial formula in the appropriate limit, so the two cannot
+silently diverge.
+
+Every parameter carries a provenance tag, the tag counts are printed at run
+time, and every table and figure is stamped \textsf{SIMULATED},
+\textsf{PRIORS\_ONLY} or \textsf{REAL}. Any output not stamped \textsf{REAL} is
+illustrative and is not quoted as a result. The figures in this manuscript are
+generated directly from the analysis outputs by the plotting source, with no
+number retyped by hand.

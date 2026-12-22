@@ -1,0 +1,2 @@
+temp_C,moisture_pct,threshold_cfu_per_g,age_years_falls_below_threshold,decline_status
+15,8,10000,2.03389830508475,SIMULATED

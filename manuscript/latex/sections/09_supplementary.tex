@@ -1,0 +1,103 @@
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\setcounter{section}{0}\setcounter{table}{0}\setcounter{figure}{0}
+
+\section*{Supplementary material}
+\addcontentsline{toc}{section}{Supplementary material}
+
+\section{Search strategy, to be run and recorded before submission}
+\label{sup:search}
+
+The novelty claims in Section~\ref{sec:intro} are load-bearing and currently
+rest on a structured but non-systematic search. The following strings are to be
+run in Scopus and Web of Science, and the database, string, date and hit count
+recorded in this section before submission. The claim is then to be stated as
+bounded --- ``no such model was identified by a systematic search with the
+strings and dates given'' --- never as an absolute.
+
+\begin{quote}\small\ttfamily
+("seed" AND (survival OR persistence OR longevity)\\
+ AND ("Weibull" OR "inactivation kinetics" OR "decimal reduction"\\
+      OR "D-value" OR "water activity"))\\
+AND (Xanthomonas OR Clavibacter OR Ralstonia OR Acidovorax\\
+     OR "Pseudomonas syringae" OR Pantoea OR Burkholderia OR Curtobacterium)
+
+\medskip
+("GInaFiT" OR "bioinactivation")\\
+AND (Xanthomonas OR Clavibacter OR Ralstonia OR "Pseudomonas syringae")
+
+\medskip
+TITLE-ABS-KEY("meta-analysis" AND (survival OR persistence)\\
+              AND (Xanthomonas OR "Pseudomonas syringae" OR Clavibacter\\
+                   OR Ralstonia OR Erwinia))
+\end{quote}
+
+Three further checks belong with them: the current CRAN status and version of
+\textsf{bioinactivation}, which has been archived and reinstated in the past;
+the current revision of EPPO PM~7/98; and the species-specific working-sample
+cap in ISTA Rules Chapter~2, which bounds what the nomogram may recommend.
+
+\section{Parameter justifications}
+\label{sup:params}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Every risk-model parameter with its provenance, source and the
+    reasoning behind its value. Generated from the model's own parameter table.}
+  \label{tab:parameters_full}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{l l l X X}
+    \toprule
+    Parameter & Value & Prov. & Source & Note \\
+    \midrule
+    \input{data/_table_parameters_full}\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Planned supplementary figures}
+\label{sup:figures}
+
+The following are produced by the analysis pipeline and accompany the
+submission.
+
+\begin{description}
+  \item[S1] PRISMA 2020 flow diagram for the literature extraction.
+  \item[S2] Interval-censored time-to-crossing fits (Weibull, Gompertz,
+    generalised gamma) as the model-free check on Figure~\ref{fig:survival}.
+  \item[S3] Secondary-model comparison: $\log_{10}\delta$ against temperature
+    with Bigelow, Arrhenius, Ratkowsky and B\v{e}lehr\'adek overlaid, plus the
+    fitted $a_{w,\min}$.
+  \item[S4] Ellis--Roberts germination surface and pathogen time-to-threshold
+    on one axis, with the sign of $(t_{\mathrm{pathogen}} - t_{\mathrm{seed}})$
+    shaded.
+  \item[S5] Morris screening and Sobol indices for the risk model.
+  \item[S6] EVPI against lot age and against the consumer/producer cost ratio.
+  \item[S7] Arm~B assay divergence: culture against viability-PCR against total
+    PCR, by storage day and tissue compartment --- the figure that carries the
+    storage-age effect modification on inter-assay agreement.
+  \item[S8] Simulation-based power curves against the number and spacing of
+    sampling times, which is the basis for the log-spaced design in
+    Section~\ref{sec:armb}.
+\end{description}
+
+\section{Reproduction}
+\label{sup:repro}
+
+The complete pipeline runs in order:
+
+\begin{quote}\small\ttfamily
+Rscript scripts/\_session\_info.R\\
+bash scripts/01\_fetch\_public\_data.sh\\
+Rscript scripts/02\_fit\_survival\_models.R\\
+Rscript scripts/03\_risk\_coupling\_model.R\\
+Rscript scripts/04\_storage\_experiment\_analysis.R\\
+Rscript scripts/05\_export\_latex\_figure\_data.R\\
+latexmk -pdf manuscript/latex/main.tex
+\end{quote}
+
+Script 05 stages every number the manuscript plots or quotes into the LaTeX
+tree and writes the data-status macro that controls the provisional-results
+banner. The banner cannot be suppressed by hand: it is switched off only when
+every staged input is stamped \textsf{REAL}.

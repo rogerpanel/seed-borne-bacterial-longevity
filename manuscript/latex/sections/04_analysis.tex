@@ -1,0 +1,213 @@
+\section{Analysis and models}
+\label{sec:analysis}
+
+This section specifies the coupling chain term by term. Each subsection states
+the equation, the reason that form was chosen over its alternatives, and what
+would falsify the choice.
+
+\subsection{Decline}
+
+The decline combines the selected primary model with the secondary model of
+Section~\ref{sec:secondary} and the compartment multiplier:
+
+\begin{equation}
+  \delta(T, m, c) \;=\; \delta_{\mathrm{ref}}\;
+    10^{-(T - T_{\mathrm{ref}})/z_T}\;
+    10^{-(m - m_{\mathrm{ref}})/z_m}\;
+    c_{\mathrm{comp}},
+  \label{eq:delta}
+\end{equation}
+
+\begin{equation}
+  \log_{10} N(t \mid T, m, c)
+  \;=\; \log_{10}\!\left[
+    10^{\,\log_{10}N_0 - (t/\delta)^{p}} \;+\; f_{\mathrm{res}}\,10^{\log_{10}N_0}
+  \right].
+  \label{eq:decline}
+\end{equation}
+
+The additive floor $f_{\mathrm{res}} N_0$ in Equation~\eqref{eq:decline} is the
+operational representation of the culturable/VBNC two-compartment structure.
+It is not a curve-fitting convenience: without it the model predicts eventual
+sterility, and the 35-year recovery of \Acit{} from dried seed falsifies that
+directly. With it, the model asserts something testable --- that a protected
+subpopulation puts a floor under the decline --- and the size of that floor
+determines whether a lot \emph{ever} drops below the infection threshold. It is
+therefore among the most consequential parameters in the model and is
+sensitivity-analysed accordingly.
+
+It is also, as Section~\ref{sec:results} reports, the parameter the primary
+fits are least able to constrain: a floor and a heavy Weibull tail are
+indistinguishable above the detection limit, which is the only region where
+the data exist. $f_{\mathrm{res}}$ therefore enters the risk model as an
+assumption carried from the VBNC and long-term-recovery literature, not as a
+quantity estimated from the decline curves, and it is tagged accordingly in
+Table~\ref{tab:parameters}. The sensitivity analysis is not a formality here;
+it is the only thing standing between an assumed parameter and the sample-size
+recommendation that depends on it.
+
+\subsection{From load to per-seed infection probability}
+
+Population load is converted to a per-seed expected dose through seed mass,
+$\lambda(t) = N(t)\,w_{\mathrm{seed}}$, and dose to infection probability by
+the single-hit exponential model:
+
+\begin{equation}
+  \pi(t) \;=\; 1 - \exp\{-r\,\lambda(t)\}.
+  \label{eq:singlehit}
+\end{equation}
+
+The single-hit form is used in preference to beta-Poisson for a stated reason:
+there is no seed-borne phytobacterial dose--response dataset from which to
+estimate the additional beta-Poisson parameter, and fitting a two-parameter
+form to data that cannot identify it would manufacture false precision. The
+rate $r$ is calibrated so that a lot sitting exactly at the epidemiological
+threshold carries an assumed threshold prevalence, which ties the dose--response
+to the one hard number the field possesses. Over the dose range that matters
+the two forms are empirically indistinguishable; where they differ is outside
+the range any seed lot occupies.
+
+\subsection{Clustered lot prevalence}
+
+Infected seeds are not distributed at random within a lot: infection is
+aggregated by umbel, pod or field block. The count of infected seeds in a
+sample of $n$ is therefore beta-binomial rather than binomial, with mean
+prevalence $\pi$ and intraclass correlation $\rho$:
+
+\begin{equation}
+  \alpha = \pi\,\frac{1-\rho}{\rho}, \qquad
+  \beta = (1-\pi)\,\frac{1-\rho}{\rho}, \qquad
+  \Pr(X = 0) = \frac{B(\alpha,\ \beta + n)}{B(\alpha,\ \beta)}.
+  \label{eq:betabin}
+\end{equation}
+
+Equation~\eqref{eq:betabin} is evaluated in closed form through log-beta
+functions, which is exact and avoids simulation noise at the very small
+$\alpha$ that low prevalence implies. Clustering leaves mean prevalence
+unchanged but inflates variance, so the probability of a sample containing zero
+infected seeds \emph{rises}. This is precisely why the hypergeometric and
+binomial arithmetic in current use understates the required sample size, and
+the direction of the effect is certain even though its magnitude is not:
+$\rho = 0$ recovers the binomial exactly, and $\rho > 0$ can only increase
+$n^{*}$.\unver{$\rho = 0.15$ is assumed. The within-lot \Xhc{} population
+distribution study that would pin it down was not retrievable. It is
+sensitivity-analysed over $0$ to $0.4$ and the result of that analysis is
+reported in Section~\ref{sec:results} rather than relegated to a supplement,
+because it is the single most load-bearing assumption in the model.}
+
+\subsection{Group testing}
+
+A sample of $n$ seeds is divided into $m = \lfloor n/k \rfloor$ pools of $k$.
+The probability that a pool contains at least one infected seed is
+$q_k = 1 - \Pr(X = 0 \mid n = k)$ from Equation~\eqref{eq:betabin}, and the
+probability that it \emph{tests} positive is
+
+\begin{equation}
+  \Pr(\text{pool}^{+}) \;=\; q_k\,\Se_{\mathrm{eff}} \;+\; (1 - q_k)(1 - \Sp),
+  \qquad
+  \Pr(\text{detect}) \;=\; 1 - \bigl[1 - \Pr(\text{pool}^{+})\bigr]^{m}.
+  \label{eq:grouptest}
+\end{equation}
+
+Effective sensitivity carries two corrections that are routinely omitted:
+
+\begin{equation}
+  \Se_{\mathrm{eff}}(k, c) \;=\; \Se \cdot d_{\mathrm{comp}}(c) \cdot
+    \min\!\left\{1,\ (k_{\mathrm{ref}}/k)^{\,d}\right\}.
+  \label{eq:seeff}
+\end{equation}
+
+The first is dilution: one infected seed among $k$ reduces target concentration
+in the macerate, modelled with a sub-linear exponent because macerate volume is
+scaled with pool size in practice, so sensitivity falls more slowly than $1/k$.
+The second is the tissue-localisation multiplier $d_{\mathrm{comp}}$. This term
+is where localisation stops being a curiosity and becomes a measurable bias in
+the sampling plan: it is the same compartment index $c$ that multiplies
+$\delta$ in Equation~\eqref{eq:delta}, which is why Figure~\ref{fig:framework}
+draws one compartment node with two arrows.
+
+Pools are treated as independent. That is exact rather than approximate once
+$\pi$ and $\rho$ describe the whole lot, because the pools are then draws from
+a common lot-level beta distribution.
+
+\subsection{Consumer's and producer's risk}
+
+Consumer's risk follows from Equation~\eqref{eq:cr} as
+$\CR = 1 - \Pr(\text{detect})$, evaluated only where the lot exceeds the
+threshold. Producer's risk, the probability that a clean lot fails, is driven
+entirely by the false-positive rate across pools:
+
+\begin{equation}
+  \PR(n, k) \;=\; 1 - \Sp^{\,m}, \qquad m = \lfloor n/k \rfloor.
+  \label{eq:pr}
+\end{equation}
+
+Equation~\eqref{eq:pr} is reported alongside every consumer's-risk result, and
+for a reason that is easy to skip past: a recommendation to raise $n$ raises
+$m$, and with it the probability of condemning a clean lot. Any sampling
+recommendation that reports only consumer's risk is recommending a cost it has
+not counted. Producer's risk grows with $n$ at fixed $k$ monotonically, so the
+trade-off is real and not merely rhetorical.
+
+\subsection{Inversion and the binding-constraint diagnosis}
+
+$n^{*}$ in Equation~\eqref{eq:nstar} is found by bisection on the integers.
+$\Pr(\text{detect})$ is monotone increasing in $n$ --- adding pools can only
+add chances to detect --- which guarantees a unique crossing and makes
+bisection valid rather than merely convenient. Three return values are
+distinguished and never collapsed:
+
+\begin{description}
+  \item[finite] the target is met at that sample size; the value is the
+    recommendation.
+  \item[$\infty$] the target is not met at any $n$ up to the cap. The
+    bottleneck is $\Se_{\mathrm{eff}}$ in Equation~\eqref{eq:seeff}: pool
+    dilution and localisation have capped detection probability below the
+    target. The correct response is a better assay, not a bigger sample.
+  \item[undefined] the lot is below the infection threshold, so no sample size
+    is required and consumer's risk has no referent.
+\end{description}
+
+\subsection{Expected value of perfect information}
+
+EVPI asks what it would be worth to know a lot's true status before choosing a
+sample size. With decision $n$ from a menu, uncertain state $\theta$ comprising
+the lot's true prevalence and the testing laboratory's true sensitivity, and
+loss
+
+\begin{equation}
+  \mathcal{L}(n, \theta) = c_{\mathrm{pool}}\,m
+    + C_{\mathrm{cons}}\Pr(\text{above threshold and passes})
+    + C_{\mathrm{prod}}\Pr(\text{clean and fails}),
+\end{equation}
+
+\begin{equation}
+  \mathrm{EVPI} \;=\; \min_{n} \mathbb{E}_{\theta}\bigl[\mathcal{L}(n,\theta)\bigr]
+    \;-\; \mathbb{E}_{\theta}\bigl[\min_{n} \mathcal{L}(n,\theta)\bigr].
+  \label{eq:evpi}
+\end{equation}
+
+EVPI is non-negative by Jensen's inequality, and the implementation asserts
+this at run time rather than trusting it. Laboratory sensitivity is drawn from
+the between-laboratory standard deviation of the ring test, not fixed at its
+mean: a sampling plan validated at the average laboratory is not safe at the
+worst one, which is the practical point a regulator needs. Because EVPI is
+scale-dependent, it is reported as a function of the consumer/producer cost
+ratio rather than as a currency figure.
+
+\subsection{Verification, and what would falsify the implementation}
+
+Two checks run on every execution. First, the \textbf{reduction check}: with
+$\rho = 0$, $k = 1$, $\Se = \Sp = 1$ the chain must return
+$n = \ln(1-C)/\ln(1-p)$. At $p = \num{e-3}$ it returns
+$\Pr(\text{detect}) = 0.9500$ against the classical $n = \num{2994}$, and at
+$p = \num{e-4}$ the same against $n = \num{29956}$; the run aborts if either
+deviates by more than $0.01$. This matters beyond software hygiene: it
+establishes that the departure from current practice is \emph{attributable} to
+named mechanisms --- clustering, pooling, imperfect assay, decay --- rather
+than to having built a different model. Switch the mechanisms off and current
+practice is recovered exactly.
+
+Second, the \textbf{EVPI non-negativity assertion} of
+Equation~\eqref{eq:evpi}. Global sensitivity is assessed by Morris screening
+followed by Sobol variance decomposition.

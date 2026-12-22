@@ -1,0 +1,56 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+Seed health testing currently sizes its samples with a formula that contains no
+pathogen biology, no storage history and no assay performance. It treats lot
+prevalence as a fixed property of a lot. It is not: prevalence is the image of
+a declining bacterial population under a dose--response map, and it therefore
+carries everything that has happened to the lot since harvest.
+
+This paper supplies the coupling function that ISTA's own method text names and
+does not provide. Chaining a censored inactivation model through a single-hit
+dose--response, a clustered lot-prevalence model and a group-testing detection
+layer yields consumer's risk as an explicit function of lot age, storage
+temperature and seed moisture content, and by inversion the sample size that
+holds it at a target. Three conclusions follow, in descending order of how
+securely the present evidence supports them.
+
+\begin{enumerate}
+  \item \textbf{Lot age belongs in the sampling calculation.} This is
+    structural, not numerical: it follows from the form of the chain and holds
+    for any plausible decay parameters. Within the region where a lot remains
+    above the infection threshold, consumer's risk at fixed sample size
+    \emph{rises} with age, because declining load means lower prevalence and
+    lower prevalence is harder to detect. The intuition that old lots are safer
+    lots is, for the lots that are still dangerous, backwards.
+
+  \item \textbf{Cool dry storage is the regime of concern, and it is the regime
+    the industry maintains.} It is where lots stay above the threshold for
+    years, where the required sample size grows rather than shrinks, and where
+    seed longevity and pathogen longevity are of the same order --- so a
+    genebank engineered to preserve an accession for decades is engineered to
+    preserve its pathogen alongside it.
+
+  \item \textbf{Where the target is unachievable at any sample size, the
+    binding constraint is the assay.} Pool dilution and tissue localisation cap
+    detection probability independently of how many seeds are drawn. Reporting
+    that honestly, rather than printing a large finite number, converts a
+    sampling problem into a method-validation problem --- which is the form in
+    which an accreditation body can act on it.
+\end{enumerate}
+
+Two commitments shape how these conclusions should be read. Every parameter
+carries a provenance tag, and of the \ProvTotal{} parameters in the risk model
+only \ProvPUBLIC{} is read from a source we retrieved; the clustering parameter
+alone moves the required sample size by a factor of \RhoFold{} across its
+plausible range. The specific numbers in Figure~\ref{fig:nomogram} are
+therefore illustrations of what the model yields, not recommendations to adopt.
+And the model reduces exactly to the binomial formula in current use when
+clustering, pooling, assay imperfection and decay are switched off, so the
+departure from current practice is attributable to named mechanisms rather than
+asserted.
+
+The contribution is the structure and the demonstration that it is
+tractable. The predictive-microbiology toolkit that makes it work has been free
+and mature for twenty years, and the gap it fills was never methodological. It
+was a decision to measure durations instead of rates.

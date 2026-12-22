@@ -1,0 +1,81 @@
+# Conda environment for paper 2 (seed-borne phytobacterial longevity).
+#
+#   conda env create -f environment.yml
+#   conda activate phytopersist-seed
+#   Rscript scripts/_session_info.R
+#
+# Covers BOTH language stacks, because Arm A exists in R (scripts/03) and in
+# Python (notebooks/colab_seed_risk_model.ipynb) and the two must be checkable
+# against each other.
+#
+# Versions are pinned to minima, not to exact builds, so the environment still
+# solves in a year. For an exact, restorable snapshot use renv (R) and
+# requirements.txt with hashes (Python) -- see the renv guidance in README.md.
+# On Google Colab do NOT use this file: the notebook's own install cell is the
+# supported path there.
+
+name: phytopersist-seed
+
+channels:
+  - conda-forge
+
+dependencies:
+  # ---- core ----------------------------------------------------------------
+  - python=3.11
+  - r-base>=4.3
+
+  # ---- Python: Arm A twin, figures, data handling --------------------------
+  - numpy>=1.26
+  - scipy>=1.11          # betaln for the beta-binomial closed form
+  - pandas>=2.1
+  - matplotlib>=3.8
+  - jupyterlab>=4.0
+  - nbformat>=5.9
+  - pip>=23
+
+  # ---- R: inactivation kinetics -------------------------------------------
+  # NOTE: bioinactivation is NOT on conda-forge and has been archived and
+  # reinstated on CRAN in the past. It is installed via pip-equivalent R install
+  # in the post-create step below, and every script has a hand-coded fallback,
+  # so a failure here does not block the pipeline.
+  - r-minpack.lm         # Levenberg-Marquardt nlsLM
+
+  # ---- R: censoring and survival ------------------------------------------
+  - r-survival           # Surv(type="interval2")
+  - r-flexsurv           # parametric AFT: Weibull, Gompertz, generalised gamma
+
+  # ---- R: mixed effects ----------------------------------------------------
+  - r-nlme               # non-linear mixed model on log10(delta)
+  - r-lme4               # assay-agreement models in script 04
+
+  # ---- R: synthesis, sensitivity, infrastructure --------------------------
+  - r-metafor            # multilevel meta-regression, if the corpus allows
+  - r-targets            # pipeline
+  - r-renv               # dependency pinning
+  - r-remotes            # to install the CRAN-only packages below
+
+  - pip:
+      # Python Arm A extras. lifelines mirrors survival::Surv(type="interval2");
+      # numpyro mirrors the brms/MCMC layer.
+      - lifelines>=0.27
+      - numpyro>=0.13
+      - arviz>=0.16
+      - SALib>=1.4        # Morris screening and Sobol indices
+
+# -----------------------------------------------------------------------------
+# POST-CREATE STEP (run once, by hand -- conda cannot do this):
+#
+#   Rscript -e 'install.packages(c("bioinactivation","icenReg","simr",
+#                                  "sensitivity","binGroup2"),
+#                                repos="https://cloud.r-project.org")'
+#
+# brms is deliberately NOT listed: it needs a working Stan toolchain, takes a
+# long time to install, and is only used when PHYTO_RUN_BRMS=1. Install it only
+# if you want the censoring-aware Bayesian mixed fit:
+#
+#   Rscript -e 'install.packages("brms", repos="https://cloud.r-project.org")'
+#
+# Then verify everything with:
+#
+#   Rscript scripts/_session_info.R
+# -----------------------------------------------------------------------------

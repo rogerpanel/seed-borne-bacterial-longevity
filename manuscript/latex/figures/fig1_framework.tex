@@ -1,0 +1,237 @@
+% =============================================================================
+% Figure 1 -- the architectural framework of the study.
+%
+% Four horizontal layers, read top to bottom:
+%
+%   EVIDENCE -> ESTIMATION -> COUPLING -> DECISION
+%
+% plus two elements that are deliberately NOT layers:
+%
+%   * TISSUE COMPARTMENT, drawn once and wired into the chain twice, because
+%     it raises survival and lowers detectability and the paper's argument is
+%     that those two effects cannot be separated or averaged over;
+%   * GOVERNANCE, a band across the foot, because provenance tagging, the
+%     reduction check and the sensitivity analysis are conditions on every
+%     layer rather than a stage of the pipeline.
+%
+% Drawn in TikZ rather than exported from R because nothing in it is data:
+% every box is a named stage and every arrow is a claim about how two stages
+% relate. Keeping it as code means it is edited together with the argument.
+%
+% LAYOUT NOTES (read before moving anything):
+%   - Arrow labels sit in the gaps between chain nodes. Those gaps are set by
+%     CHAINGAP below; shrinking it makes the labels overfull and TeX then draws
+%     a black rule where the label should be. If a label is widened, widen the
+%     gap with it.
+%   - The risk -> decision arrows run along a horizontal bus BELOW the tissue
+%     compartment node, so the two never cross.
+%   - The picture is scaled once by the caller (\resizebox to the text width),
+%     so no node geometry needs re-tuning when the target width changes.
+% =============================================================================
+\begin{tikzpicture}[
+    font=\sffamily,
+    >={Stealth[length=2.2mm,width=1.5mm]},
+    % ---- node styles, one per layer: the layer of any box is legible from its
+    % ---- appearance alone, not only from its position.
+    stage/.style={
+      draw=phytoSlate, line width=0.5pt, rounded corners=1.2pt,
+      align=center, inner sep=2.6pt, font=\scriptsize,
+      text width=26mm, minimum height=9.5mm},
+    evidence/.style={stage, fill=phytoLight, draw=phytoBlue},
+    estim/.style={stage, fill=phytoPaper,    draw=phytoTeal, text width=29mm,
+                  minimum height=14mm},
+    couple/.style={stage, fill=white,        draw=phytoPlum, text width=23mm,
+                   minimum height=11mm},
+    decide/.style={stage, fill=phytoLight,   draw=phytoRust, text width=32mm,
+                   minimum height=11mm},
+    layerlab/.style={font=\scriptsize\bfseries, align=right, text width=20mm,
+                     anchor=east, text=phytoSlate},
+    flow/.style={->, phytoSlate, line width=0.55pt},
+    % The chain arrows carry a white halo so that the one line which has to
+    % cross them (Ellis-Roberts, which runs alongside the chain rather than
+    % through it) reads as passing underneath.
+    chain/.style={->, phytoPlum, line width=0.9pt,
+                  preaction={draw=white, line width=2.2pt}},
+    twice/.style={->, phytoRust, line width=0.8pt, dashed},
+    feed/.style={->, phytoTeal, line width=0.8pt, densely dashed},
+    % NOTE: `text=` and not `color=`. In TikZ `color=` sets the fill as well as
+    % the text colour, so `fill=white, color=phytoSlate` yields a solid slate
+    % rectangle and every arrow label disappears into a black bar.
+    arrowlab/.style={font=\tiny, inner sep=1.2pt, fill=white, draw=none,
+                     text=phytoSlate, align=center},
+  ]
+
+% Horizontal gap between the coupling-chain nodes. The arrow labels live here.
+\def\CHAINGAP{10mm}
+
+% =========================================================================
+% LAYER 1 -- EVIDENCE. What goes in, and from where.
+% =========================================================================
+\node[evidence] (lit) {\textbf{Literature\\extraction}\\[1pt]
+  \tiny survival series,\\PRISMA 2020,\\double-extracted};
+\node[evidence, right=5mm of lit] (bench) {\textbf{Arm B factorial}\\[1pt]
+  \tiny moisture $\times$ temp.\\$\times$ tissue,\\9 destructive times};
+\node[evidence, right=5mm of bench] (ista) {\textbf{ISTA}\\[1pt]
+  \tiny method 7-034, 7-020;\\Rules Ch.\,2 sampling\\(lot and sample caps)};
+\node[evidence, right=5mm of ista] (ishi) {\textbf{ISHI-Veg ring test}\\[1pt]
+  \tiny 11 laboratories,\\650 assays,\\per-laboratory spread};
+\node[evidence, right=5mm of ishi] (eppo) {\textbf{EPPO PM 7/98}\\[1pt]
+  \tiny performance\\characteristics,\\$\mathrm{LOD}_{95}$ by probit};
+
+\node[layerlab] at ($(lit.west)+(-3mm,0)$) {EVIDENCE\\[-1pt]\textmd{\tiny what is known}};
+
+% =========================================================================
+% LAYER 2 -- ESTIMATION. Observations into parameters.
+% =========================================================================
+\node[estim, below=13mm of lit.south west, anchor=north west] (primary)
+  {\textbf{Primary inactivation models}\\[1pt]
+   \tiny log-linear, $+$tail, Weibull--Mafart,\\
+   Weibull--Peleg, biphasic, Geeraerd\\
+   \textit{censored likelihood}\\[1pt]
+   $\rightarrow\ \delta,\ p,\ N_{\mathrm{res}}$};
+\node[estim, right=6mm of primary] (secondary)
+  {\textbf{Secondary models}\\[1pt]
+   \tiny Bigelow, Arrhenius,\\Ratkowsky, B\v{e}lehr\'adek\\[2pt]
+   $\rightarrow\ z_T,\ z_m,\ a_{w,\min}$};
+\node[estim, right=6mm of secondary] (er)
+  {\textbf{Ellis--Roberts\\co-parameterisation}\\[1pt]
+   \tiny $\log_{10}\sigma = K_E - C_W\log_{10} m - C_H t - C_Q t^2$\\[1pt]
+   $\rightarrow$ seed and pathogen\\on one time axis};
+\node[estim, right=6mm of er] (diag)
+  {\textbf{Diagnostic layer}\\[1pt]
+   \tiny $\Se$, $\Sp$, between-laboratory SD,\\
+   pool dilution $\Se_{\mathrm{eff}}(k)$};
+
+\node[layerlab] at ($(primary.west)+(-3mm,0)$) {ESTIMATION\\[-1pt]\textmd{\tiny parameters}};
+
+% =========================================================================
+% LAYER 3 -- COUPLING. The chain that is the contribution.
+% =========================================================================
+\node[couple, below=14mm of primary.south west, anchor=north west] (decline)
+  {\textbf{Decline}\\[1pt] $N(t \mid T, m, c)$};
+\node[couple, right=\CHAINGAP of decline] (dose)
+  {\textbf{Per-seed dose}\\[1pt] $\lambda = N\,w_{\mathrm{seed}}$};
+\node[couple, right=\CHAINGAP of dose] (infect)
+  {\textbf{Infection}\\[1pt] $1-e^{-r\lambda}$};
+\node[couple, right=\CHAINGAP of infect] (lot)
+  {\textbf{Lot prevalence}\\[1pt] beta-binomial, $\rho$};
+\node[couple, right=\CHAINGAP of lot] (pool)
+  {\textbf{Pooled test}\\[1pt] $m$ pools of $k$};
+\node[couple, right=\CHAINGAP of pool] (risk)
+  {\textbf{Consumer's risk}\\[1pt] $\CR$, with $\PR$};
+
+\node[layerlab] at ($(decline.west)+(-3mm,0)$) {COUPLING\\[-1pt]\textmd{\tiny the chain}};
+
+% =========================================================================
+% TISSUE COMPARTMENT -- one object, two entry points into the chain.
+% =========================================================================
+\node[stage, fill=white, draw=phytoRust, line width=0.8pt, text width=34mm,
+      minimum height=9mm, below=13mm of infect.south, anchor=north] (comp)
+  {\textbf{Tissue compartment}\\[1pt]
+   \tiny testa \textbar{} perisperm--endosperm \textbar{} embryo};
+
+\draw[twice] (comp.west) .. controls +(-14mm,0) and +(0,-12mm) .. (decline.south)
+  node[arrowlab, pos=0.62, anchor=east, xshift=-0.5mm]
+  {survival\\$\delta \times c_{\mathrm{comp}}$};
+\draw[twice] (comp.east) .. controls +(16mm,0) and +(0,-12mm) .. (pool.south)
+  node[arrowlab, pos=0.60, anchor=west, xshift=0.5mm]
+  {detectability\\$\Se \times d_{\mathrm{comp}}$};
+
+% =========================================================================
+% LAYER 4 -- DECISION. What a reader can do differently.
+% =========================================================================
+\node[decide, below=16mm of comp.south west, anchor=north west, xshift=-33mm] (nomo)
+  {\textbf{Revised nomogram}\\[1pt] \tiny $n(\text{lot age}, T, m)$};
+\node[decide, right=6mm of nomo] (bind)
+  {\textbf{Binding constraint}\\[1pt] \tiny assay, or sample size?};
+\node[decide, right=6mm of bind] (awmin)
+  {\textbf{Ultra-dry storage}\\[1pt] \tiny $a_{w,\min}$: a control measure,\\
+   or a preservative?};
+\node[decide, right=6mm of awmin] (evpi)
+  {\textbf{EVPI}\\[1pt] \tiny what to measure next,\\by cost ratio};
+
+\node[layerlab] at ($(nomo.west)+(-3mm,0)$) {DECISION\\[-1pt]\textmd{\tiny what changes}};
+
+% =========================================================================
+% ARROWS -- evidence into estimation.
+% =========================================================================
+\draw[flow] (lit.south)   -- (primary.north);
+\draw[flow] (bench.south) -- ++(0,-4mm) -| ([xshift=8mm]primary.north);
+\draw[flow] (bench.south) -- ++(0,-4mm) -| (secondary.north);
+\draw[flow] (bench.south) -- ++(0,-4mm) -| (er.north);
+\draw[flow] (ishi.south)  -- ++(0,-7mm) -| (diag.north);
+\draw[flow] (eppo.south)  -- ++(0,-7mm) -| ([xshift=9mm]diag.north);
+
+% ISTA constrains the SAMPLE, not the decay model, so it enters the chain at
+% the pooled test and bounds the decision layer -- it is not an estimation
+% input.
+% Dropped onto the pooled-test box's own top-right corner, so the descent sits
+% on the node boundary instead of cutting through the consumer's-risk box.
+\draw[flow] (ista.north) -- ++(0,5mm) -| (pool.north east)
+  node[arrowlab, pos=0.30, anchor=south] {sample and pool caps};
+
+% =========================================================================
+% ARROWS -- estimation into the chain.
+% =========================================================================
+\draw[flow] (primary.south)   -- (decline.north);
+\draw[flow] (secondary.south) -- ++(0,-5mm) -| ([xshift=-5mm]decline.north east);
+\draw[flow] (diag.south)      -- ++(0,-5mm) -| (pool.north);
+
+% The Ellis-Roberts box does not feed the chain: it runs alongside it and meets
+% the argument again in the decision layer. Drawn as its own route so that the
+% reader does not read it as a link in the chain.
+\draw[flow] (er.east) -- ++(3mm,0) |- ([yshift=3mm]awmin.north)
+  node[arrowlab, pos=0.78, anchor=south] {seed vs pathogen longevity};
+
+% =========================================================================
+% THE CHAIN -- each arrow labelled with the quantity it carries.
+% =========================================================================
+\draw[chain] (decline) -- node[arrowlab]{CFU\,g$^{-1}$}      (dose);
+\draw[chain] (dose)    -- node[arrowlab]{dose}                (infect);
+\draw[chain] (infect)  -- node[arrowlab]{$\pi$}               (lot);
+\draw[chain] (lot)     -- node[arrowlab]{$P(X{=}0)$}          (pool);
+\draw[chain] (pool)    -- node[arrowlab]{$P(\mathrm{det.})$}  (risk);
+
+% =========================================================================
+% ARROWS -- the chain into the decision layer, along a bus that passes BELOW
+% the tissue-compartment node so the two never cross.
+% =========================================================================
+% The bus height is defined FROM the decision row, so that moving the decision
+% row cannot leave the drop-arrows hanging short of the bus.
+\coordinate (bus) at ($(nomo.north)+(0,7mm)$);
+\draw[flow, -] (risk.south) -- (risk.south |- bus);
+\draw[flow, -] (nomo.north |- bus) -- (risk.south |- bus);
+\foreach \t in {nomo,bind,awmin,evpi}{%
+  \draw[flow] (\t.north |- bus) -- (\t.north);}
+
+% =========================================================================
+% FEEDBACK -- EVPI names the parameter worth measuring, which sends the study
+% back to the evidence layer. Without this arrow the diagram reads as a
+% one-pass pipeline, which is not how the two arms relate.
+% =========================================================================
+% Routed over the top of the evidence row rather than into its side: entering
+% bench.east horizontally would drive the return path straight through the
+% ISTA and ISHI-Veg boxes.
+\coordinate (fbright) at ($(risk.east)+(9mm,0)$);
+\coordinate (fbtop)   at ($(bench.north)+(0,16mm)$);
+\draw[feed] (evpi.east) -- (evpi.east -| fbright) |- (fbtop)
+  node[arrowlab, pos=0.86, anchor=south, align=center]
+  {EVPI prioritises the next measurement};
+\draw[feed] (fbtop) -- (bench.north);
+
+% =========================================================================
+% GOVERNANCE -- conditions on every layer, not a stage of the pipeline.
+% =========================================================================
+\node[draw=phytoGrey, dashed, line width=0.5pt, rounded corners=2pt,
+      fill=white, inner sep=3pt, font=\tiny, align=center,
+      text width=178mm, below=9mm of nomo.south west, anchor=north west,
+      xshift=-4mm] (gov)
+  {\textbf{\scriptsize Governance, enforced at every layer}\\[2pt]
+   provenance tagging \provPublic\ \provPrior\ \provUnverified\ \;$\cdot$\;
+   reduction check: the chain returns $n=\ln(1-C)/\ln(1-p)$ when
+   $\rho{=}0$, $k{=}1$, $\Se{=}\Sp{=}1$ \;$\cdot$\;
+   $\mathrm{EVPI}\geq 0$ asserted at run time \;$\cdot$\;
+   global sensitivity: Morris screening, then Sobol \;$\cdot$\;
+   every output stamped \textsf{SIMULATED} / \textsf{PRIORS\_ONLY} / \textsf{REAL}};
+
+\end{tikzpicture}

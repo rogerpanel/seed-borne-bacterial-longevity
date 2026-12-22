@@ -1,0 +1,95 @@
+% =============================================================================
+% Figure 2 -- fitted survival curves and model selection.
+%
+% Data: data/02_figure_points.csv and data/02_figure_curves.csv, both written by
+% scripts/02_fit_survival_models.R. Nothing here is retyped from the analysis.
+%
+% The load-bearing graphical decision is the separate mark for left-censored
+% observations. A non-detection is NOT a measurement of zero, and plotting it at
+% the detection limit with the same mark as a measurement would assert something
+% the data do not say. The open downward triangle sitting ON the limit line is
+% the visual statement that the observation was modelled as "somewhere below
+% here", which is what the censored likelihood actually does.
+% =============================================================================
+\begin{tikzpicture}
+\pgfplotsset{
+  phyto,
+  width=50mm, height=36mm,
+  xlabel={Storage time (d)},
+  ylabel={$\log_{10}$ CFU\,g$^{-1}$},
+  ymin=0.5, ymax=6.3,
+  xmin=0, xmax=760,
+  xtick={0,250,500,750},
+  ytick={1,2,3,4,5,6},
+  cycle list name=phytocycle,
+}
+\begin{groupplot}[
+  group style={
+    group size=3 by 2,
+    horizontal sep=13mm, vertical sep=12mm,
+    x descriptions at=edge bottom,
+    y descriptions at=edge left,
+  }]
+
+% -----------------------------------------------------------------------------
+% One panel per storage condition. \panelbody is defined once and reused so the
+% six panels cannot drift apart in style; only the panel number and the title
+% change.
+% -----------------------------------------------------------------------------
+\newcommand{\panelbody}[1]{%
+  % the six candidate primaries, thin
+  \foreach \m in {1,...,6}{%
+    \addplot+[phytoGrey, line width=0.4pt, mark=none, forget plot,
+              discard if not two={panel}{#1}{model_id}{\m}]
+      table[col sep=comma, x=time_days, y=logN] {data/02_figure_curves.csv};
+  }%
+  % the AICc-selected primary, heavy
+  \addplot[phytoBlue, line width=1.1pt, mark=none,
+           discard if not two={panel}{#1}{is_best}{1}]
+    table[col sep=comma, x=time_days, y=logN] {data/02_figure_curves.csv};
+  % observed means
+  \addplot[only marks, mark=*, mark size=1.1pt, phytoSlate,
+           discard if not={panel}{#1}]
+    table[col sep=comma, x=time_days, y=logN_obs] {data/02_figure_points.csv};
+  % left-censored observations: a distinct open mark, ON the limit
+  \addplot[only marks, mark=triangle, mark size=1.7pt, phytoRust,
+           line width=0.6pt, discard if not={panel}{#1}]
+    table[col sep=comma, x=time_days, y=logN_cens] {data/02_figure_points.csv};
+  % reference lines, drawn identically in every panel
+  \draw[phyto threshold] (axis cs:0,4) -- (axis cs:760,4);
+  \draw[phyto lod]       (axis cs:0,2) -- (axis cs:760,2);
+}
+
+\nextgroupplot[title={\SI{-20}{\celsius}, \SI{5}{\percent} m.c.}]
+  \panelbody{1}
+\nextgroupplot[title={\SI{15}{\celsius}, \SI{5}{\percent} m.c.}]
+  \panelbody{2}
+\nextgroupplot[title={\SI{35}{\celsius}, \SI{5}{\percent} m.c.}]
+  \panelbody{3}
+\nextgroupplot[title={\SI{-20}{\celsius}, \SI{14}{\percent} m.c.}]
+  \panelbody{4}
+\nextgroupplot[title={\SI{15}{\celsius}, \SI{14}{\percent} m.c.}]
+  \panelbody{5}
+\nextgroupplot[title={\SI{35}{\celsius}, \SI{14}{\percent} m.c.}]
+  \panelbody{6}
+
+\end{groupplot}
+
+% ---------------------------------------------------------------- legend ----
+% Placed once for the whole figure rather than per panel: six legends would
+% cost more area than the panels themselves.
+\node[anchor=north west, align=left, font=\sffamily\scriptsize,
+      text=phytoSlate]
+  at ($(group c1r2.south west)+(0mm,-14mm)$)
+  {%
+    \tikz{\draw[phytoBlue, line width=1.1pt] (0,0)--(0.5,0);}~AICc-selected model \quad
+    \tikz{\draw[phytoGrey, line width=0.4pt] (0,0)--(0.5,0);}~other candidates \quad
+    \tikz{\fill[phytoSlate] (0,0) circle (1.1pt);}~observed \quad
+    \tikz{\draw[phytoRust, line width=0.6pt] (0,0) node[regular polygon,
+          regular polygon sides=3, shape border rotate=180, draw=phytoRust,
+          inner sep=0.9pt]{};}~left-censored\\[1pt]
+    \tikz{\draw[phyto threshold] (0,0)--(0.5,0);}~epidemiological threshold,
+    \SI{e4}{\cfu\per\gram} \quad
+    \tikz{\draw[phyto lod] (0,0)--(0.5,0);}~assay detection limit%
+  };
+\end{tikzpicture}

@@ -1,0 +1,205 @@
+% =============================================================================
+% preamble.tex -- shared by the full and the anonymous builds.
+%
+% Nothing journal-specific lives here. The target-journal switches are in
+% main.tex, so that re-targeting the manuscript touches one file.
+% =============================================================================
+
+% ------------------------------------------------------------------ layout --
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage[nottoc]{tocbibind}
+
+% ------------------------------------------------------------------- maths --
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{bm}
+\usepackage{siunitx}
+\sisetup{
+  detect-all,
+  group-separator = {,},
+  group-minimum-digits = 4,
+  per-mode = symbol,
+  range-units = single,
+  separate-uncertainty = true
+}
+\DeclareSIUnit{\cfu}{CFU}
+
+% ------------------------------------------------------------------ tables --
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{threeparttable}
+\usepackage{multirow}
+\usepackage{pdflscape}
+
+% ----------------------------------------------------------------- figures --
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[font=small,labelfont=bf,justification=justified,
+            singlelinecheck=false]{caption}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc,shapes.geometric,
+                shapes.misc,decorations.pathreplacing,patterns,patterns.meta,
+                matrix}
+\usepgfplotslibrary{groupplots,fillbetween}
+
+% ------------------------------------------------------------------- lists --
+\usepackage{enumitem}
+\setlist{noitemsep,topsep=3pt}
+
+% -------------------------------------------------------------- references --
+\usepackage[round,authoryear]{natbib}
+\bibliographystyle{plainnat}
+\setlength{\bibsep}{2pt}
+
+% ------------------------------------------------------- line numbers etc. --
+\usepackage{lineno}
+\usepackage[colorlinks=true,allcolors=black,breaklinks=true]{hyperref}
+\usepackage{url}
+\urlstyle{same}
+
+% =============================================================================
+% Colour palette.
+%
+% Chosen to satisfy the figure house rules in manuscript/figures_plan.md: no
+% information is carried by a red-green contrast, and every series is
+% distinguishable in greyscale by its luminance as well as its hue, because
+% journals still print some figures in black and white.
+% =============================================================================
+\definecolor{phytoBlue}{HTML}{1F5C8B}    % cold / reference
+\definecolor{phytoTeal}{HTML}{2E8A8A}
+\definecolor{phytoSand}{HTML}{B8860B}    % warm
+\definecolor{phytoRust}{HTML}{A6451F}    % warmest
+\definecolor{phytoPlum}{HTML}{6B3A7A}
+\definecolor{phytoSlate}{HTML}{4A4F57}
+\definecolor{phytoGrey}{HTML}{8A9099}
+\definecolor{phytoLight}{HTML}{E8ECEF}
+\definecolor{phytoPaper}{HTML}{F7F8FA}
+\definecolor{phytoThreshold}{HTML}{1F5C8B}
+\definecolor{phytoLOD}{HTML}{A6451F}
+
+% Provenance badges. The provenance discipline is load-bearing in this
+% manuscript, so the tags are typeset consistently rather than written out ad
+% hoc, and they mean the same thing in the text, the tables and the figures.
+\newcommand{\provPublic}{{\small\sffamily\color{phytoTeal}[PUBLIC]}}
+\newcommand{\provPrior}{{\small\sffamily\color{phytoSand}[PRIOR]}}
+\newcommand{\provUnverified}{{\small\sffamily\color{phytoRust}[UNVERIFIED]}}
+\newcommand{\provUnknown}{{\small\sffamily\color{phytoGrey}[UNKNOWN]}}
+
+% An unverified value quoted in running text. Deliberately visible: the project
+% rule is that a flag is replaced by a sourced value, never deleted, and a flag
+% that is easy to overlook is a flag that gets deleted.
+\newcommand{\unver}[1]{\textsuperscript{\color{phytoRust}\textsf{\scriptsize[U]}}%
+  \footnote{\textcolor{phytoRust}{\textsf{[UNVERIFIED]}} #1}}
+
+% Status stamp for any float built from parameters that are not yet measured.
+\newcommand{\provisionalstamp}{%
+  \ifphytoprovisional
+    \par\smallskip\noindent\fcolorbox{phytoRust}{white}{%
+      \parbox{0.98\linewidth}{\footnotesize\sffamily\color{phytoRust}
+        \textbf{Data status: \phytostatus.} The values plotted here are produced
+        from the prior and unverified parameters of
+        Table~\ref{tab:parameters}. The panel demonstrates the inference the
+        model supports; it is not a measurement and must not be quoted as one.}}%
+    \par\smallskip
+  \fi}
+
+% =============================================================================
+% pgfplots house style
+% =============================================================================
+\pgfplotsset{
+  phyto/.style={
+    width=78mm, height=58mm,
+    scale only axis,
+    tick align=outside, tick pos=left,
+    axis line style={phytoSlate, line width=0.5pt},
+    every tick/.style={phytoSlate, line width=0.4pt},
+    tick label style={font=\sffamily\scriptsize, color=phytoSlate},
+    label style={font=\sffamily\small, color=black},
+    title style={font=\sffamily\small\bfseries, color=black, yshift=1pt},
+    legend style={font=\sffamily\scriptsize, draw=none, fill=none,
+                  cells={anchor=west}, row sep=-1pt},
+    legend cell align=left,
+    grid=major,
+    major grid style={phytoLight, line width=0.4pt},
+    max space between ticks=40,
+    % `line width` is a TikZ key, not a pgfplots one, so it is applied to the
+    % plots rather than set on the axis.
+    every axis plot post/.append style={line width=0.9pt},
+  },
+}
+
+% Reference lines that must look the same in every panel they appear in.
+% Declared with \tikzset, not \pgfplotsset: they are used by \draw inside an
+% axis, which looks the key up in the /tikz namespace.
+\tikzset{
+  phyto threshold/.style={phytoThreshold, dashed, line width=0.8pt},
+  phyto lod/.style={phytoLOD, dotted, line width=0.8pt},
+}
+
+% Cycle list: distinguishable by hue AND by dash pattern, so the figures read
+% when printed in greyscale.
+\pgfplotscreateplotcyclelist{phytocycle}{
+  {phytoBlue, solid, mark=none},
+  {phytoTeal, dashed, mark=none},
+  {phytoSand, dash dot, mark=none},
+  {phytoRust, densely dotted, mark=none},
+  {phytoPlum, dash dot dot, mark=none},
+  {phytoSlate, loosely dashed, mark=none},
+}
+
+% =============================================================================
+% Document-structure conveniences
+% =============================================================================
+\newcommand{\keywords}[1]{\par\noindent\textbf{Keywords:} #1}
+
+% Species names are italicised throughout; defining them avoids the usual drift
+% between "A. citrulli" and "Acidovorax citrulli" across sections.
+\newcommand{\Acit}{\textit{Acidovorax citrulli}}
+\newcommand{\Xhc}{\textit{Xanthomonas hortorum} pv.\ \textit{carotae}}
+\newcommand{\Xcf}{\textit{Xanthomonas citri} pv.\ \textit{fuscans}}
+\newcommand{\Cmm}{\textit{Clavibacter michiganensis} subsp.\ \textit{michiganensis}}
+\newcommand{\Pst}{\textit{Pseudomonas syringae} pv.\ \textit{tomato}}
+
+% Shorthand for the two quantities the paper is about.
+\newcommand{\CR}{\mathrm{CR}}
+\newcommand{\PR}{\mathrm{PR}}
+\newcommand{\Se}{\mathrm{Se}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\LOD}{\mathrm{LOD}}
+
+% =============================================================================
+% Row filters for pgfplots.
+%
+% pgfplots has no row-subsetting of its own, so a long-form table is plotted one
+% subset at a time through an x filter that maps unwanted rows to infinity.
+% Comparison is on token strings, which is why the staged tables carry integer
+% keys (panel, model_id, is_best, pool_k, n) rather than names.
+% =============================================================================
+\pgfplotsset{
+  discard if not/.style 2 args={
+    x filter/.code={%
+      \edef\tempa{\thisrow{#1}}\edef\tempb{#2}%
+      \ifx\tempa\tempb\else\def\pgfmathresult{inf}\fi}},
+  discard if not two/.style n args={4}{
+    x filter/.code={%
+      \edef\tempa{\thisrow{#1}}\edef\tempb{#2}%
+      \edef\tempc{\thisrow{#3}}\edef\tempd{#4}%
+      \ifx\tempa\tempb
+        \ifx\tempc\tempd\else\def\pgfmathresult{inf}\fi
+      \else\def\pgfmathresult{inf}\fi}},
+}
+% Rows filtered out, and the "nan" cells that mark a value absent by design
+% (an uncensored row has no censored value and vice versa), are dropped
+% quietly: they are the mechanism, not a problem to report.
+\pgfplotsset{phyto/.append style={
+  filter discard warning=false, unbounded coords=discard}}

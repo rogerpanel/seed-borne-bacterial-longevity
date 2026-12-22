@@ -1,0 +1,80 @@
+% =============================================================================
+% Figure 3 -- the consumer's-risk surface.
+%
+% Data: data/03_figure_risk_curves.csv, written by
+% scripts/03_risk_coupling_model.R on the same age grid the R figure uses, so
+% the two renderings cannot disagree.
+%
+% The shaded band is the figure's least obvious and most important element.
+% Beyond the age at which the lot has fallen below the epidemiological
+% threshold, consumer's risk is not low -- it is UNDEFINED, because there is no
+% longer a dangerous lot to pass or fail. Leaving the curves running into that
+% region would read as "risk declines with age", which is the opposite of the
+% paper's point. The band is drawn, labelled, and the crossing age is taken
+% from the analysis (data/03_figure_threshold_crossing.csv) rather than eyeballed.
+% =============================================================================
+\begin{tikzpicture}
+\pgfplotsset{
+  phyto,
+  width=56mm, height=40mm,
+  xlabel={Lot age (years)},
+  ylabel={Consumer's risk},
+  xmin=0, xmax=20, ymin=0, ymax=1,
+  xtick={0,5,10,15,20},
+  ytick={0,0.25,0.5,0.75,1},
+  yticklabel style={/pgf/number format/fixed,
+                    /pgf/number format/precision=2},
+}
+
+% The age at which the lot drops below the threshold, read from the analysis.
+\pgfplotstableread[col sep=comma]{data/03_figure_threshold_crossing.csv}\crossing
+\pgfplotstablegetelem{0}{age_years_falls_below_threshold}\of\crossing
+\edef\CROSSAGE{\pgfplotsretval}
+
+\begin{groupplot}[
+  group style={group size=2 by 2, horizontal sep=14mm, vertical sep=11mm,
+               x descriptions at=edge bottom, y descriptions at=edge left}]
+
+\newcommand{\riskpanel}[1]{%
+  % undefined-risk band, behind everything
+  \fill[phytoLight, opacity=0.75]
+    (axis cs:\CROSSAGE,0) rectangle (axis cs:20,1);
+  \draw[phytoGrey, line width=0.4pt] (axis cs:\CROSSAGE,0) -- (axis cs:\CROSSAGE,1);
+  % one curve per sample size
+  \addplot[phytoBlue,  solid,          discard if not two={pool_k}{#1}{n}{400}]
+    table[col sep=comma, x=age_years, y=consumer_risk] {data/03_figure_risk_curves.csv};
+  \addplot[phytoTeal,  dashed,         discard if not two={pool_k}{#1}{n}{3000}]
+    table[col sep=comma, x=age_years, y=consumer_risk] {data/03_figure_risk_curves.csv};
+  \addplot[phytoSand,  dash dot,       discard if not two={pool_k}{#1}{n}{10000}]
+    table[col sep=comma, x=age_years, y=consumer_risk] {data/03_figure_risk_curves.csv};
+  \addplot[phytoRust,  densely dotted, discard if not two={pool_k}{#1}{n}{30000}]
+    table[col sep=comma, x=age_years, y=consumer_risk] {data/03_figure_risk_curves.csv};
+  \addplot[phytoPlum,  dash dot dot,   discard if not two={pool_k}{#1}{n}{100000}]
+    table[col sep=comma, x=age_years, y=consumer_risk] {data/03_figure_risk_curves.csv};
+  % the 5% target
+  \draw[phytoSlate, dashed, line width=0.7pt]
+    (axis cs:0,0.05) -- (axis cs:20,0.05);
+}
+
+\nextgroupplot[title={pool size $k=50$}]   \riskpanel{50}
+  \node[font=\sffamily\tiny, text=phytoSlate, anchor=south east, align=right]
+    at (axis cs:19.4,0.30) {lot below\\threshold:\\risk undefined};
+\nextgroupplot[title={$k=250$}]            \riskpanel{250}
+\nextgroupplot[title={$k=1000$}]           \riskpanel{1000}
+\nextgroupplot[title={$k=5000$}]           \riskpanel{5000}
+
+\end{groupplot}
+
+\node[anchor=north west, align=left, font=\sffamily\scriptsize, text=phytoSlate]
+  at ($(group c1r2.south west)+(0mm,-13mm)$)
+  {%
+   \tikz{\draw[phytoBlue, solid, line width=0.9pt](0,0)--(0.55,0);}~$n=400$
+     (ISTA 7-034 minimum) \quad
+   \tikz{\draw[phytoTeal, dashed, line width=0.9pt](0,0)--(0.55,0);}~$n=3{,}000$ \quad
+   \tikz{\draw[phytoSand, dash dot, line width=0.9pt](0,0)--(0.55,0);}~$n=10{,}000$\\[1pt]
+   \tikz{\draw[phytoRust, densely dotted, line width=0.9pt](0,0)--(0.55,0);}~$n=30{,}000$
+     (de facto vegetable-seed test) \quad
+   \tikz{\draw[phytoPlum, dash dot dot, line width=0.9pt](0,0)--(0.55,0);}~$n=100{,}000$ \quad
+   \tikz{\draw[phytoSlate, dashed, line width=0.7pt](0,0)--(0.55,0);}~\SI{5}{\percent} target%
+  };
+\end{tikzpicture}

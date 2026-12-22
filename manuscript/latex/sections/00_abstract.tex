@@ -1,0 +1,48 @@
+% =============================================================================
+% Abstract -- structured, ~250 words.
+% Four moves: the gap, the method, the headline quantity, the practice change.
+% =============================================================================
+\begin{abstract}
+\noindent
+\textbf{Background.}
+Seed-borne phytopathogenic bacteria survive for decades on dried seed:
+\Acit{} has been recovered from cucurbit germplasm held at
+\SI{\leq 5}{\celsius} for more than 35 years. Yet no study reports a fitted
+decay parameter --- no $D$-value, half-life, Weibull $\delta$ or
+time-to-extinction --- for any phytopathogenic bacterium on or in seed, and
+none couples that decay to the design of the seed health test meant to detect
+it. The International Seed Testing Association's validated methods state that
+the final sample size depends on the tolerance standard and the detection
+limit, and supply neither the tolerance nor the coupling function.
+
+\noindent
+\textbf{Methods.}
+We fit the predictive-microbiology primary-model family (log-linear,
+log-linear with tail, Weibull--Mafart, Weibull--Peleg, biphasic, Geeraerd) to
+seed-storage survival with explicit left-, right- and interval-censoring at the
+detection limit, and a Bigelow-type secondary model in storage temperature and
+seed moisture content. The fitted decline is then chained to a single-hit
+dose--response, a beta-binomial lot-prevalence model with within-lot
+clustering, and a group-testing detection layer parameterised from published
+inter-laboratory ring-test performance, yielding consumer's and producer's risk
+and, by inversion, the sample size required at a given lot age.
+
+\noindent
+\textbf{Results.}
+The sample size needed to hold consumer's risk at \SI{5}{\percent} is a
+function of lot age, storage temperature and seed moisture, and under cool dry
+storage it \emph{rises} with age rather than falling. Tissue localisation
+enters the chain twice --- raising survival and lowering detectability --- so
+embryo-borne populations are simultaneously more persistent and harder to find.
+Where the target is unachievable at any sample size, the binding constraint is
+the assay.
+
+\noindent
+\textbf{Conclusions.}
+A sampling plan that ignores lot age is mis-specified. We give the coupling
+function, a revised sample-size nomogram, and an expected-value-of-information
+analysis identifying which parameter is worth measuring next.
+\end{abstract}
+
+\keywords{seed health testing; inactivation kinetics; \Xhc; consumer's risk;
+group testing; predictive microbiology; viable but nonculturable; ISTA}

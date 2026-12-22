@@ -1,0 +1,82 @@
+% =============================================================================
+% Longevity of seed-borne phytopathogenic bacteria
+%
+% ONE SOURCE, TWO BUILDS.
+%
+%   \anonfalse  -> the full manuscript, with authors, affiliations, funding,
+%                  acknowledgements and the repository URL.
+%   \anontrue   -> the double-anonymous version for peer review: author block,
+%                  affiliations, funding, acknowledgements, ORCIDs and every
+%                  identifying URL are suppressed, and self-citations are
+%                  rendered in the third person.
+%
+% CHANGE ONE LINE, BELOW, AND NOTHING ELSE. The two distributed packages differ
+% only in that line, so they cannot drift apart in content.
+%
+% BUILD
+%   latexmk -pdf main.tex           (or: pdflatex, bibtex, pdflatex x2)
+%
+% DATA
+%   Every number plotted or quoted is staged into data/ by
+%   scripts/05_export_latex_figure_data.R. Nothing in this document is typed in
+%   from a result by hand. data/_status.tex decides whether the
+%   provisional-results banner appears; it is generated, not set here.
+% =============================================================================
+
+\newif\ifanon
+\anonfalse          % <-- \anontrue for the anonymous review version
+
+% The provisional-results switch must exist before data/_status.tex is read,
+% because that file sets it.
+\newif\ifphytoprovisional
+\phytoprovisionalfalse
+
+\documentclass[11pt,a4paper]{article}
+
+\input{preamble}
+\input{data/_status}
+\input{data/_values}
+
+% Double-spaced and line-numbered for review; both are conventional for initial
+% submission at the target journals and are trivial to switch off for a
+% production version.
+\onehalfspacing
+\linenumbers
+
+% PDF metadata. In the anonymous build the author and subject fields are
+% emptied explicitly: hyperref would otherwise write the document's author into
+% the PDF's metadata, where a reviewer's PDF viewer displays it even though the
+% title page is anonymous. This is the most common way an "anonymous" submission
+% identifies its authors.
+\hypersetup{pdftitle={Lot age is a missing variable in seed health testing}}
+\ifanon
+  % The conditional wraps whole \hypersetup calls rather than sitting inside a
+  % key list: the key parser does not expand \ifanon, so an inline conditional
+  % is silently mis-parsed.
+  \hypersetup{pdfauthor={}, pdfsubject={}, pdfkeywords={}}
+\else
+  \hypersetup{pdfauthor={}}   % fill in on submission
+\fi
+
+\begin{document}
+
+\input{frontmatter}
+
+\input{sections/00_abstract}
+
+\input{sections/01_introduction}
+\input{sections/02_problem}
+\input{sections/03_methods}
+\input{sections/04_analysis}
+\input{sections/05_results}
+\input{sections/06_discussion}
+\input{sections/07_conclusion}
+\input{sections/08_backmatter}
+
+\bibliography{refs}
+
+\clearpage
+\appendix
+\input{sections/09_supplementary}
+
+\end{document}
