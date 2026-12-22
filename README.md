@@ -115,6 +115,93 @@ Replace it with the verified value and note where you read it. The flags mark
 numbers a paywall blocked; deleting one silently converts a guess into a claim
 in a document going to referees.
 
+## Citations and the literature search
+
+Every DOI-bearing entry in `manuscript/latex/refs.bib` was resolved against the
+Crossref registry. All the works are real, but verification contradicted four
+entries, and those errors were the kind that survive casual review:
+
+| Entry | What was wrong | Now |
+|---|---|---|
+| `Tancos2018` | Authors were not the authors of that DOI | `Han2018` — Han, Jiang, Lv, Kan, Hao, Li & Luo (2018) |
+| `TempleDuToit2020` | Authors were not the authors of that DOI | `Scott2020` — Scott & Dung (2020) |
+| `Dutta2016` | Title and two authors belonged to a different paper | Corrected to the registered record |
+| `Darrasse2018` | Year was the issue date, not the article | `Darrasse2017` |
+| `Kuan1999` | Year wrong by fourteen years | `Kuan1985` |
+
+Three entries that were cited nowhere have been given a role or removed, and
+`Umesh1998` — which anchors the infection threshold and therefore every
+sample-size number in the paper — is now a complete record rather than a
+secondary mention.
+
+Each entry declares how far verification went: `OPEN` (text or abstract read),
+`REGISTERED` (record verified, contents not read), `SECONDARY` (known only
+through a citation in another work). A claim resting on a `REGISTERED` entry is
+a claim about a title, and the notes say so.
+
+### The search behind the absence claims
+
+The novelty claims used to rest on a search nobody had run. They now rest on
+one that has: `scripts/01c_armA_literature_search.py`, executed 22 December
+2026 — 44 queries against Crossref and PubMed, 1810 records, 1202 unique, 24
+through the title screen. The queries, per-query yields, run date and screen
+rules are written to `data/extraction/armA_search_log.json`, and every
+exclusion carries the rule that caused it. Supplementary S1 reports the counts
+and, more importantly, what the search does *not* cover: Scopus, Web of
+Science, CABI, theses, extension bulletins, and the non-English and pre-1970
+literature where long storage series are most likely to be hiding.
+
+**The search found a near-miss that the manuscript must deal with.** Guan et
+al. (2021, *Biosystems Engineering*) report fitted inactivation kinetics for
+*Acidovorax citrulli* on watermelon seed, resolved by seed component and water
+activity. That is very close to the quantity this framework says nobody has
+measured. It appears to be a thermal-disinfection study, whose parameters would
+not describe a lot ageing in a store — but that judgement currently rests on
+the title, because the paper is paywalled and was not read. The Introduction
+and Supplementary S1 both say so explicitly, and the novelty claim is written
+as provisional on that reading. **Read it before submitting.**
+
+## What this paper claims to be
+
+It is a methodological contribution, and the front matter now says so instead
+of apologising for missing data. What is offered for assessment is the coupling
+structure, its estimators, its identifiability properties and its software.
+Section 5 — *Model behaviour and implementation* — exercises that chain on
+input generated from the parameters in Table 1, each tagged with its
+provenance. Those numbers show how the model behaves. They are not measurements
+of any seed lot and no empirical claim is made from them.
+
+The provisional banner is driven by the `SIMULATED` stamp the analysis scripts
+emit, not set by hand. It turns itself off when every staged input is stamped
+`REAL`. Do not set the stamp to silence the banner.
+
+## Arm A: how to run it
+
+`notebooks/ArmA_literature_extraction.ipynb` runs on a free Colab CPU runtime.
+It does not need a GPU — the work is HTTP requests and fitting four-parameter
+curves to a few dozen points, and selecting a GPU runtime will not make it
+faster.
+
+Four stages, deliberately separate:
+
+1. The notebook runs the registry search and writes the candidate list.
+2. **You** read the papers and fill `data/extraction/armA_extraction.csv`.
+   `data/extraction/ARM_A_RETRIEVAL.md` lists all 24 records with DOI links,
+   open-access flags and the three to read first.
+3. The notebook fits six inactivation models per series, on a single objective
+   so that model comparison compares models and not optimisers, and reports
+   ΔAICc confidence sets rather than a single winner.
+4. The notebook writes the parameter table the LaTeX build reads.
+
+Stage 2 is not automatable and should not be automated. A model asked to
+extract a D-value from a paper it cannot see will produce a plausible number,
+and a plausible number is the one failure this project cannot absorb.
+
+Record non-detections as `<2.0`, never as `0` and never as blank. A non-detect
+is a left-censored observation and the fitting step uses it as one; zero
+asserts an extinction no plating assay can establish, and blank discards real
+information. Each biases the fitted rate, in opposite directions.
+
 ## Known open issues
 
 - **`required_n` is NA at 15 °C / 8 % seed moisture**, because the lot drops

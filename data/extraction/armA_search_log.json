@@ -1,0 +1,276 @@
+{
+ "run_utc": "2026-12-22T22:58:19+00:00",
+ "crossref_endpoint": "https://api.crossref.org/works",
+ "eutils_endpoint": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils",
+ "rows_per_query": 50,
+ "n_queries": 44,
+ "records_returned_total": 1810,
+ "records_after_dedup": 1202,
+ "records_included_after_title_screen": 24,
+ "queries": [
+  {
+   "n": 1,
+   "source": "crossref",
+   "query": "Xanthomonas campestris seed survival storage longevity",
+   "returned": 50
+  },
+  {
+   "n": 2,
+   "source": "crossref",
+   "query": "Xanthomonas hortorum seed survival storage longevity",
+   "returned": 50
+  },
+  {
+   "n": 3,
+   "source": "crossref",
+   "query": "Xanthomonas translucens seed survival storage longevity",
+   "returned": 50
+  },
+  {
+   "n": 4,
+   "source": "crossref",
+   "query": "Xanthomonas cucurbitae seed survival storage longevity",
+   "returned": 50
+  },
+  {
+   "n": 5,
+   "source": "crossref",
+   "query": "Xanthomonas vasicola seed survival storage longevity",
+   "returned": 50
+  },
+  {
+   "n": 6,
+   "source": "crossref",
+   "query": "Xanthomonas citri seed survival storage longevity",
+   "returned": 50
+  },
+  {
+   "n": 7,
+   "source": "crossref",
+   "query": "Xanthomonas axonopodis seed survival storage longevity",
+   "returned": 50
+  },
+  {
+   "n": 8,
+   "source": "crossref",
+   "query": "Xanthomonas phaseoli seed survival storage longevity",
+   "returned": 50
+  },
+  {
+   "n": 9,
+   "source": "crossref",
+   "query": "Clavibacter michiganensis seed survival storage longevity",
+   "returned": 50
+  },
+  {
+   "n": 10,
+   "source": "crossref",
+   "query": "Curtobacterium flaccumfaciens seed survival storage longevity",
+   "returned": 50
+  },
+  {
+   "n": 11,
+   "source": "crossref",
+   "query": "Acidovorax citrulli seed survival storage longevity",
+   "returned": 50
+  },
+  {
+   "n": 12,
+   "source": "crossref",
+   "query": "Acidovorax avenae seed survival storage longevity",
+   "returned": 50
+  },
+  {
+   "n": 13,
+   "source": "crossref",
+   "query": "Pseudomonas syringae seed survival storage longevity",
+   "returned": 50
+  },
+  {
+   "n": 14,
+   "source": "crossref",
+   "query": "Pantoea stewartii seed survival storage longevity",
+   "returned": 50
+  },
+  {
+   "n": 15,
+   "source": "crossref",
+   "query": "Pantoea agglomerans seed survival storage longevity",
+   "returned": 50
+  },
+  {
+   "n": 16,
+   "source": "crossref",
+   "query": "Ralstonia solanacearum seed survival storage longevity",
+   "returned": 50
+  },
+  {
+   "n": 17,
+   "source": "crossref",
+   "query": "Erwinia amylovora seed survival storage longevity",
+   "returned": 50
+  },
+  {
+   "n": 18,
+   "source": "crossref",
+   "query": "Pectobacterium seed survival storage longevity",
+   "returned": 50
+  },
+  {
+   "n": 19,
+   "source": "crossref",
+   "query": "Dickeya seed survival storage longevity",
+   "returned": 50
+  },
+  {
+   "n": 20,
+   "source": "crossref",
+   "query": "Burkholderia glumae seed survival storage longevity",
+   "returned": 50
+  },
+  {
+   "n": 21,
+   "source": "crossref",
+   "query": "seed survival bacterial plant pathogen",
+   "returned": 50
+  },
+  {
+   "n": 22,
+   "source": "crossref",
+   "query": "seed longevity bacterial plant pathogen",
+   "returned": 50
+  },
+  {
+   "n": 23,
+   "source": "crossref",
+   "query": "seed storage survival bacterial plant pathogen",
+   "returned": 50
+  },
+  {
+   "n": 24,
+   "source": "crossref",
+   "query": "survival on seed bacterial plant pathogen",
+   "returned": 50
+  },
+  {
+   "n": 25,
+   "source": "crossref",
+   "query": "persistence on seed bacterial plant pathogen",
+   "returned": 50
+  },
+  {
+   "n": 26,
+   "source": "crossref",
+   "query": "seedborne survival bacterial plant pathogen",
+   "returned": 50
+  },
+  {
+   "n": 27,
+   "source": "crossref",
+   "query": "seed-borne survival bacterial plant pathogen",
+   "returned": 50
+  },
+  {
+   "n": 28,
+   "source": "crossref",
+   "query": "storage seed health bacterial plant pathogen",
+   "returned": 50
+  },
+  {
+   "n": 29,
+   "source": "crossref",
+   "query": "seed transmission bacterial plant pathogen",
+   "returned": 50
+  },
+  {
+   "n": 30,
+   "source": "crossref",
+   "query": "survival of seed-borne bacterial plant pathogen on stored seed",
+   "returned": 50
+  },
+  {
+   "n": 31,
+   "source": "pubmed",
+   "query": "survival of seed-borne bacterial plant pathogen on stored seed",
+   "returned": 0
+  },
+  {
+   "n": 32,
+   "source": "crossref",
+   "query": "longevity seed-borne phytopathogenic bacteria stored seed viability",
+   "returned": 50
+  },
+  {
+   "n": 33,
+   "source": "pubmed",
+   "query": "longevity seed-borne phytopathogenic bacteria stored seed viability",
+   "returned": 0
+  },
+  {
+   "n": 34,
+   "source": "crossref",
+   "query": "seed health test detection declining pathogen population lot age",
+   "returned": 50
+  },
+  {
+   "n": 35,
+   "source": "pubmed",
+   "query": "seed health test detection declining pathogen population lot age",
+   "returned": 0
+  },
+  {
+   "n": 36,
+   "source": "crossref",
+   "query": "genebank accession old seed lot bacterial pathogen recovery grow-out",
+   "returned": 50
+  },
+  {
+   "n": 37,
+   "source": "pubmed",
+   "query": "genebank accession old seed lot bacterial pathogen recovery grow-out",
+   "returned": 0
+  },
+  {
+   "n": 38,
+   "source": "crossref",
+   "query": "D-value decimal reduction time bacteria dried seed inactivation",
+   "returned": 50
+  },
+  {
+   "n": 39,
+   "source": "pubmed",
+   "query": "D-value decimal reduction time bacteria dried seed inactivation",
+   "returned": 0
+  },
+  {
+   "n": 40,
+   "source": "crossref",
+   "query": "viable but nonculturable seed-borne bacteria propidium monoazide seed",
+   "returned": 50
+  },
+  {
+   "n": 41,
+   "source": "pubmed",
+   "query": "viable but nonculturable seed-borne bacteria propidium monoazide seed",
+   "returned": 1
+  },
+  {
+   "n": 42,
+   "source": "pubmed",
+   "query": "(seed[Title/Abstract]) AND (survival[Title/Abstract] OR longevity[Title/Abstract] OR persistence[Title/Abstract]) AND (Xanthomonas[Title/Abstract] OR Clavibacter[Title/Abstract] OR Acidovorax[Title/Abstract] OR Pantoea[Title/Abstract] OR Curtobacterium[Title/Abstract])",
+   "returned": 39
+  },
+  {
+   "n": 43,
+   "source": "pubmed",
+   "query": "(seed-borne[Title/Abstract] OR seedborne[Title/Abstract]) AND bacteri*[Title/Abstract] AND (storage[Title/Abstract] OR stored[Title/Abstract] OR viability[Title/Abstract])",
+   "returned": 11
+  },
+  {
+   "n": 44,
+   "source": "pubmed",
+   "query": "(\"seed health\"[Title/Abstract]) AND (detection[Title/Abstract] OR threshold[Title/Abstract]) AND bacteri*[Title/Abstract]",
+   "returned": 9
+  }
+ ]
+}

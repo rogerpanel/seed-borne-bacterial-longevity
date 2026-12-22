@@ -122,7 +122,7 @@ if command -v pdftotext >/dev/null 2>&1; then
   # 'Friendship University', not "Peoples' Friendship" -- pdftotext renders
   # the apostrophe as U+2019, which a one-byte '.' will not match.
   for pat in 'Niambe' 'Obed' 'Kohol' 'RUDN' 'Friendship University' \
-             'Department of Soil Biology' 'corresponding author e-mail' \
+             'Institute of Environmental Engineering' 'obedkohol' '117198' \
              '\[Author One\]' '\[Author Two\]' 'github\.com/' 'Acknowledgements' \
              '\[Department, Institution'; do
     if grep -qE "$pat" "$WORK/anon.txt"; then

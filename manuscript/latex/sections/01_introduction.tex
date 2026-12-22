@@ -39,7 +39,7 @@ them is defensible without a paired calibration that has not been published.
 \emph{Second, the viable-but-nonculturable state makes culture-based death
 dates upper bounds on culturability rather than estimates of inoculum
 extinction.} \Cmm{} is recoverable in a VBNC state from tomato seed
-\citep{Tancos2018}, and \citet{BlockShepherd2008} observed the phenomenon
+\citep{Han2018}, and \citet{BlockShepherd2008} observed the phenomenon
 directly: dilution plating failed on 37- and 38-year-old melon lots while
 immunostrips and grow-out both confirmed live bacteria. A study that reports
 the last day of culturability has reported a property of its assay.
@@ -52,26 +52,30 @@ Geeraerd, Metselaar, Weibull--Mafart and Weibull--Peleg primaries with
 isothermal, dynamic and MCMC interfaces \citep{Garre2017}. Human-pathogen
 survival in soil has been meta-analysed repeatedly and parameterised for
 quantitative microbial risk assessment. The plant-pathogen equivalent has, as
-far as we could establish, never been attempted.\unver{This absence rests on a
-structured but non-systematic search. Before publication the Scopus and Web of
-Science strings in Supplementary Methods~S1 must be run and their hit counts
-and dates recorded, and the claim stated as bounded --- ``no such model was
-identified by a systematic search with the strings and dates given'' --- rather
-than as an absolute.}
+far as we could establish, never been attempted.\footnote{This absence was
+tested rather than asserted. The search recorded in Supplementary
+Methods~\ref{sup:search} was executed on 22 December 2026: 44 queries against
+the Crossref and PubMed registries returned 1810 records, 1202 of them unique,
+of which 24 passed a title and abstract screen. The claim is bounded by that
+search and by the screen rules published with it, not absolute.}
 
 \subsection*{Localisation controls survival and detection at once}
 
 Tissue localisation is not a refinement. Embryo localisation enhances \Acit{}
 survival in watermelon seed \citep{Dutta2016} and separately reduces detection
-efficiency in seed health testing \citep{DuttaDetection}.\unver{Both title
-claims are verifiable from indexing; the internal per-compartment population
-sizes were not retrievable, so the survival multiplier $c_{\mathrm{comp}}$ and
-the detectability multiplier $d_{\mathrm{comp}}$ in Table~\ref{tab:parameters}
-are assumed and sensitivity-analysed.} In bean, \Xcf{} enters through the
+efficiency in seed health testing \citep{Dutta2012}.\footnote{Both records
+were verified against the Crossref registry. Neither full text was read, so the
+per-compartment population sizes are not taken from them: the survival
+multiplier $c_{\mathrm{comp}}$ and the detectability multiplier
+$d_{\mathrm{comp}}$ in Table~\ref{tab:parameters} are declared priors and are
+sensitivity-analysed.} Survival long enough for storage to matter is not in
+doubt: \citet{Zhang2018} recovered pathogenic \Xcu{} from pumpkin seed 24
+months into storage at both 4 and \SI{22}{\celsius}, and seed has been
+recognised as a survival niche for this group since \citet{SchusterCoyne1974}. In bean, \Xcf{} enters through the
 funiculus vasculature, the micropyle and the testa, sitting in the micropyle
 cavity and the tracheid bar below the hilum at 17 days post-anthesis, and in
 testa parenchyma and cotyledons at 40 days in symptomatic seed
-\citep{Darrasse2018}. Because the pathogen reaches the embryo through
+\citep{Darrasse2017}. Because the pathogen reaches the embryo through
 vasculature and the micropyle, surface disinfection cannot clear it --- which
 mechanistically explains the persistent failure of seed treatments.
 
@@ -101,10 +105,32 @@ tests are the de facto standard for \textit{Clavibacter} and
 biology, no storage history and no assay performance. It assumes the lot's
 prevalence is a fixed property rather than a declining one.
 
-We (i) fit the primary-model family to seed survival data with censoring
-handled explicitly; (ii) couple the fitted decline to detection probability,
-pool size, lot tolerance and sample size through beta-binomial and
-group-testing layers parameterised from published ring-test data; (iii) report
-an expected-value-of-information analysis on sample size; and (iv) deliver a
-revised sample-size nomogram as a function of lot age. Figure~\ref{fig:framework}
-sets out the whole architecture and the relationships among its parts.
+This paper supplies the missing function. We (i) set out an estimator for the
+primary-model family on seed survival data with censoring handled explicitly;
+(ii) couple the fitted decline to detection probability, pool size, lot
+tolerance and sample size through beta-binomial and group-testing layers; (iii)
+derive an expected-value-of-information analysis that says which parameter is
+worth measuring next; and (iv) express the result as a sample-size nomogram in
+lot age. Figure~\ref{fig:framework} sets out the whole architecture and the
+relationships among its parts.
+
+What is offered here is that structure, not a measurement. The search found no
+published study reporting a fitted decay parameter for a phytopathogenic
+bacterium ageing on seed under storage conditions. One study comes close and
+must be distinguished rather than ignored: \citet{Guan2021} report thermal
+inactivation kinetics for \Acit{} on watermelon seed, resolved by seed
+component and water activity. That is a disinfection experiment at
+treatment temperatures, and its parameters are not expected to describe a lot
+ageing in a store --- but we have not read it, and the Introduction's claim
+should be read as provisional on that reading. Either way there is no storage
+decay dataset against which the chain could be calibrated today; the
+parameters it needs are tabulated with their provenance in
+Table~\ref{tab:parameters} and the chain is exercised on input generated from
+them. That is a deliberate division of labour rather than a deferral. A
+coupling function is useful precisely because it says what would follow from a
+decay parameter once one exists, and because it identifies --- through the
+value-of-information analysis --- which measurement to make first. The two
+arms that would supply those measurements are specified in
+Section~\ref{sec:arms}, and the estimator properties reported in
+Section~\ref{sec:results} are properties of the method that hold whatever the
+input.
