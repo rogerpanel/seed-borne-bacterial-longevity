@@ -57,23 +57,95 @@ if it moves.
   \label{fig:survival}
 \end{figure*}
 
-Across \SeriesFitted{} fitted series, the AICc-selected model was
-\BestModelName{} in \BestModelCount{} series, and a non-log-linear form won in
-\NonLogLinearCount{} of \SeriesFitted{} (\NonLogLinearPct{}\%).
-Figure~\ref{fig:survival} shows the pattern that drives this. At low moisture
-and low temperature the decline is slow and close to log-linear over the
-observation window; as moisture and temperature rise, a tail or a biphasic
-shape wins, and the curve flattens onto a floor well above sterility.
+Across \SeriesFitted{} fitted series, the lowest-AICc model was
+\BestModelName{} in \BestModelCount{} series, and a non-log-linear form had
+the lowest AICc in \NonLogLinearCount{} of \SeriesFitted{}
+(\NonLogLinearPct{}\%). That sentence is the one conventionally reported, and
+on these data it should not be read as model selection. Only
+\DecisiveSeries{} of \SeriesFitted{} series have a confidence set containing
+a single model at $\Delta\mathrm{AICc} \le 2$; in the remaining
+\IndecisiveSeries{} the leader is not separated from its rivals, the median
+confidence set holds \MedianSetSize{} models, and the median Akaike weight of
+the leader is \MedianBestWeight{} --- a coin flip. In \TiedSeries{} series two
+models are tied to within $10^{-6}$ AICc units, which is not a close contest
+but the same fit reached twice: the Weibull--Mafart and Weibull--Peleg forms
+are reparameterisations of one shape, and when both converge they differ only
+in rounding.
 
-That floor is the result with consequences. It is the quantitative signature of
-the resistant or non-culturable subpopulation, and it means that a straight
-line extrapolated from early sampling times would badly under-predict how long
-a lot remains above the infection threshold. The warm, moist panels of
-Figure~\ref{fig:survival} make the point visible: the population falls through
-three logs within weeks and then stops falling, with the left-censored
-observations accumulating on the detection limit while the fitted curve
-asserts --- correctly, if the VBNC evidence is taken seriously --- that cells
-remain.
+Counting wins therefore measures the tie-breaking rule rather than the
+evidence. Summing Akaike weights across series instead gives each form the
+share of support it actually holds, and the ranking changes:
+\EvidenceTopModel{} holds \EvidenceTopWeight{} and \EvidenceSecondModel{}
+\EvidenceSecondWeight{} of \SeriesFitted{}, essentially indistinguishable,
+while the log-linear model --- which wins \LogLinearWins{} series, more than
+any other --- holds only \LogLinearWeight{}. The form that wins most often is
+not the form best supported. We report both columns in
+Table~\ref{tab:modelevidence} rather than the count alone, because the gap
+between them is the size of the artefact.
+
+What survives this is weaker than the shape claim we expected to make, and the
+difference is worth being exact about. Figure~\ref{fig:survival} shows the
+pattern. At low moisture and low temperature the decline is slow and close to
+log-linear over the observation window; as moisture and temperature rise the
+supported set moves away from the log-linear form and towards curvature. But
+the forms it moves towards are predominantly the two Weibull
+parameterisations, and those decay without limit. They are not the tailed and
+biphasic shapes that assert a surviving subpopulation.
+
+This matters because the floor is the paper's biological claim, and the fits do
+not establish it. Of the three primary forms that assert a floor --- the
+log-linear-with-tail, biphasic and Geeraerd models, each carrying an additive
+residual or a slow second compartment --- and the three that do not, the
+confidence set is unanimous for a floor in only \FloorOnlySeries{} of
+\SeriesFitted{} series. In \FloorlessSeries{} it is unanimous against one, and
+in \FloorMixedSeries{} it contains both kinds at once, which is to say the data
+do not decide. A floor and a sufficiently heavy Weibull tail are
+indistinguishable above the detection limit, and the floor lies at or below
+that limit: the claim is made exactly where the observations are censored and
+the evidence is thinnest. The fitted residual is reported by every floor-bearing
+model and constrained by the data in almost none of them, which makes it a
+parameter the fit returns rather than a quantity the experiment measured.
+
+What the data do support is the consequence, which is weaker but is the one
+that matters operationally: within the observation window the decline
+decelerates, so a straight line extrapolated from early sampling times
+under-predicts how long a lot remains above the infection threshold, whether or
+not the curve eventually reaches zero. The warm, moist panels of
+Figure~\ref{fig:survival} show the population falling through three logs within
+weeks and then falling much more slowly, with left-censored observations
+accumulating on the detection limit. Whether what remains there is a persistent
+subpopulation or a long tail en route to sterility is a question these fits
+cannot answer, and the VBNC literature cited in
+Section~\ref{sec:intro}, not the inactivation curves, is what argues for
+the former. Resolving it requires assays below the plating limit --- the
+viability-PCR arm of the storage experiment --- rather than more curve fitting.
+
+\begin{table}[tbp]
+  \centering
+  \caption[Model wins against model evidence]{%
+    \textbf{What the model tally looks like counted two ways.} Column two
+    counts the series in which each form had the lowest AICc. Column three
+    sums that form's Akaike weight across all \SeriesFitted{} series, which is
+    the share of the evidence it holds. A form can win many series by
+    negligible margins: the log-linear model leads \LogLinearWins{} series,
+    more than any other, and holds \LogLinearWeight{}. The two Weibull
+    parameterisations describe one shape and hold almost identical weight
+    (\EvidenceTopWeight{} and \EvidenceSecondWeight{}) despite a
+    \num{19}-to-\num{4} split in wins. Geeraerd holds \GeeraerdWeight{};
+    unlike in an earlier version of this analysis, it is now fitted on the same
+    objective as the rest, so that is a statement about the model and not about
+    its optimiser.
+    \ifphytoprovisional\textbf{[\phytostatus{} --- illustrative.]}\fi}
+  \label{tab:modelevidence}
+  \small
+  \begin{tabular}{lrr}
+    \toprule
+    Primary model & Series won & Evidence weight \\
+    \midrule
+    \input{data/_table_model_evidence}\\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 \subsection{Temperature and moisture dependence}
 

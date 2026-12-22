@@ -1,6 +1,6 @@
 model,n_series,data_status
-biphasic,8,SIMULATED
+biphasic,7,SIMULATED
 loglinear,20,SIMULATED
-loglinear_tail,12,SIMULATED
-weibull_mafart,12,SIMULATED
-weibull_peleg,8,SIMULATED
+loglinear_tail,10,SIMULATED
+weibull_mafart,19,SIMULATED
+weibull_peleg,4,SIMULATED

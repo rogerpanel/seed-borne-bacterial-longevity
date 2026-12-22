@@ -281,7 +281,16 @@ simulate_storage_series <- function(seed = SEED) {
 
   # Apply the detection limit: anything below becomes a LEFT-CENSORED record.
   design$censoring <- ifelse(design$logN < design$detection_limit, "left", "none")
-  design$logN[design$censoring == "left"] <- design$detection_limit
+  # Subset on BOTH sides. Assigning the whole detection_limit column into the
+  # censored subset makes R recycle it, so a censored row is handed the limit
+  # belonging to some earlier row. That is invisible while the limit is a single
+  # constant, as it is here, and silently wrong the moment it varies by assay or
+  # by compartment -- which the code downstream already allows for, taking a
+  # per-series median of this column. It also threw a recycling warning on every
+  # run. Censoring is the discipline this paper argues for; it cannot be applied
+  # by accident.
+  cens <- design$censoring == "left"
+  design$logN[cens] <- design$detection_limit[cens]
   design$response_type <- "log10_cfu_per_g"
   design$verification_status <- "SIMULATED"
   design$is_simulated <- TRUE
@@ -351,11 +360,11 @@ aicc <- function(aic_val, k, n) {
 # with box constraints. Used when nls/nlsLM fail to converge, which they
 # routinely do on tailed and biphasic shapes from poor starts. L-BFGS-B is
 # chosen because all parameters have natural bounds.
-fit_by_optim <- function(d, spec) {
-  par0 <- unlist(spec$start(d))
-  nmz <- names(par0)
-  lo <- spec$lower[nmz]; hi <- spec$upper[nmz]
-  obj <- function(par) {
+# The objective every model is finally scored on. Isolating it matters: AICc is
+# only a comparison between MODELS if every model was scored on the same
+# objective. See `fit_one` for why that was not previously true here.
+censored_rss <- function(d, spec, nmz) {
+  function(par) {
     names(par) <- nmz
     pred <- try(do.call(spec$fn, c(list(t = d$time_days), as.list(par))), silent = TRUE)
     if (inherits(pred, "try-error") || any(!is.finite(pred))) return(1e12)
@@ -368,9 +377,40 @@ fit_by_optim <- function(d, spec) {
     r[cens_left & pred <= d$logN] <- 0
     sum(r^2)
   }
+}
+
+# `start` lets a caller seed this from a fit obtained by another engine, so the
+# robust engines are used for what they are good at -- finding the basin -- while
+# the score that enters model selection always comes from this one objective.
+#
+# The optimiser is restarted from its own solution until it stops improving.
+# A single L-BFGS-B run stops at its own convergence tolerance, and that
+# stopping point depends on the starting point, so comparing two models each
+# run once from its own start confounds how well a model fits with how lucky
+# its start was. Restarting removes the start from the comparison.
+fit_by_optim <- function(d, spec, start = NULL, max_restarts = 8L, tol = 1e-10) {
+  par0 <- unlist(spec$start(d))
+  nmz <- names(par0)
+  if (!is.null(start) && length(start) == length(nmz) &&
+      all(nmz %in% names(start)) && all(is.finite(start[nmz]))) {
+    par0 <- start[nmz]
+  }
+  lo <- spec$lower[nmz]; hi <- spec$upper[nmz]
+  par0 <- pmin(pmax(par0, lo), hi)   # a seed from another engine can sit outside
+  names(par0) <- nmz
+  obj <- censored_rss(d, spec, nmz)
   res <- try(stats::optim(par0, obj, method = "L-BFGS-B", lower = lo, upper = hi,
                           control = list(maxit = 2000)), silent = TRUE)
-  if (inherits(res, "try-error") || !is.finite(res$value) || res$value >= 1e11) return(NULL)
+  if (inherits(res, "try-error") || !is.finite(res$value)) return(NULL)
+  for (i in seq_len(max_restarts)) {
+    again <- try(stats::optim(res$par, obj, method = "L-BFGS-B", lower = lo,
+                              upper = hi, control = list(maxit = 2000)),
+                 silent = TRUE)
+    if (inherits(again, "try-error") || !is.finite(again$value)) break
+    if (res$value - again$value <= tol) { res <- again; break }
+    res <- again
+  }
+  if (res$value >= 1e11) return(NULL)
   n <- nrow(d); k <- length(par0) + 1L   # +1 for sigma
   rss <- res$value
   ll <- -0.5 * n * (log(2 * pi) + log(rss / n) + 1)
@@ -379,7 +419,7 @@ fit_by_optim <- function(d, spec) {
        aicc = aicc(-2 * ll + 2 * k, k, n), engine = "optim_LBFGSB")
 }
 
-fit_one <- function(d, model_name) {
+fit_one_cascade <- function(d, model_name) {
   spec <- MODELS[[model_name]]
   d <- d[is.finite(d$time_days) & is.finite(d$logN), , drop = FALSE]
   if (nrow(d) < length(spec$start(d)) + 1L) return(NULL)
@@ -446,6 +486,44 @@ fit_one <- function(d, model_name) {
   fit_by_optim(d, spec)
 }
 
+# Scoring. The cascade above is a basin finder, not a scorer.
+#
+# It used to be both, and that was wrong in a way the output could not show.
+# Which engine a model reached depended on whether it had a closed-form
+# `formula` and on which packages were installed, so Geeraerd was scored by
+# L-BFGS-B in every series while the other five were scored by nlsLM. Worse,
+# the engines were not minimising the same thing: the nls engines treat a
+# left-censored observation as an exact value at the detection limit, which is
+# precisely the practice this paper argues against, while the optim branch
+# applies the censored objective. AICc computed across that mixture compares
+# engines and objectives as much as it compares models.
+#
+# Every model is therefore scored here on one objective, seeded from the
+# cascade's solution so the robust engines still do the work of locating the
+# basin. A model that the cascade placed well keeps its advantage; a model that
+# merely got a better optimiser does not.
+fit_one <- function(d, model_name) {
+  spec <- MODELS[[model_name]]
+  d2 <- d[is.finite(d$time_days) & is.finite(d$logN), , drop = FALSE]
+  if (nrow(d2) < length(spec$start(d2)) + 1L) return(NULL)
+
+  seed <- try(fit_one_cascade(d, model_name), silent = TRUE)
+  seed_ok <- !inherits(seed, "try-error") && !is.null(seed)
+  seed_engine <- if (seed_ok) seed$engine else "none"
+
+  cand <- list(try(fit_by_optim(d2, spec), silent = TRUE))
+  if (seed_ok)
+    cand[[2]] <- try(fit_by_optim(d2, spec, start = unlist(seed$par)), silent = TRUE)
+  cand <- Filter(function(z) !inherits(z, "try-error") && !is.null(z) &&
+                   is.finite(z$rss), cand)
+  if (!length(cand)) return(NULL)
+
+  best <- cand[[which.min(vapply(cand, function(z) z$rss, numeric(1)))]]
+  best$engine <- paste0("common_censored<-", seed_engine)
+  best$seed_engine <- seed_engine
+  best
+}
+
 # =============================================================================
 # SECTION 5 -- Fit every model to every series
 # =============================================================================
@@ -502,12 +580,33 @@ msg(sprintf("converged fits: %d / %d", sum(fits$converged), nrow(fits)))
 # Model selection by AICc (primary; corrects for the small n typical of
 # destructive-sampling designs) with BIC reported alongside because it is more
 # conservative about the extra parameters in biphasic/Geeraerd.
+# Naming the lowest-AICc model "the selected model" is only meaningful when it
+# is separated from the rest. Two of these six forms are reparameterisations of
+# the same Weibull shape, so when both converge to the same curve their AICc
+# differ by floating-point noise and the winner is decided by rounding. Each
+# series therefore carries its confidence set (Delta AICc <= 2, the
+# conventional threshold for substantial support), the count of models tied
+# with the leader to numerical precision, and the leader's Akaike weight. A
+# series whose set holds more than one model has not selected a model, and the
+# tally downstream must not pretend otherwise.
+DELTA_SUBSTANTIAL <- 2      # Burnham & Anderson's substantial-support cutoff
+DELTA_NUMERICAL   <- 1e-6   # below this, two fits are the same fit
+
 sel <- do.call(rbind, lapply(split(fits[fits$converged, ], fits$series_id[fits$converged]), function(g) {
   if (!nrow(g)) return(NULL)
   g <- g[order(g$aicc), ]
+  d_aicc <- g$aicc - g$aicc[1]
+  w <- exp(-d_aicc / 2); w <- w / sum(w)
+  in_set <- d_aicc <= DELTA_SUBSTANTIAL
+  tied <- d_aicc <= DELTA_NUMERICAL
   data.frame(series_id = g$series_id[1], best_aicc = g$model[1],
              best_bic = g$model[order(g$bic)][1],
-             delta_aicc_2nd = if (nrow(g) > 1) g$aicc[2] - g$aicc[1] else NA_real_,
+             delta_aicc_2nd = if (nrow(g) > 1) d_aicc[2] else NA_real_,
+             best_weight = w[1],
+             n_tied_numerically = sum(tied),
+             n_in_confidence_set = sum(in_set),
+             confidence_set = paste(g$model[in_set], collapse = "; "),
+             decisive = sum(in_set) == 1L,
              n_models_converged = nrow(g), stringsAsFactors = FALSE)
 }))
 if (!is.null(sel)) {
@@ -515,6 +614,59 @@ if (!is.null(sel)) {
   utils::write.csv(sel, file.path(DIR_TAB, "02_model_selection.csv"), row.names = FALSE)
   msg("model selected most often by AICc: ",
       paste(names(sort(table(sel$best_aicc), decreasing = TRUE))[1]))
+  msg(sprintf("  decisive selections (confidence set of one): %d / %d series",
+              sum(sel$decisive), nrow(sel)))
+  msg(sprintf("  series with >= 2 models tied to %g AICc: %d",
+              DELTA_NUMERICAL, sum(sel$n_tied_numerically > 1)))
+  msg(sprintf("  median confidence-set size: %g; median leader weight: %.3f",
+              stats::median(sel$n_in_confidence_set),
+              stats::median(sel$best_weight)))
+  if (mean(sel$decisive) < 0.5)
+    msg("  NOTE: most series do not select a model. Report the tally as ",
+        "Akaike weights, not as counts of wins.")
+
+  # Does the confidence set settle the question the paper is actually asking?
+  # The biological claim is that the decline flattens onto a floor above
+  # sterility. Three of the six forms assert such a floor (an additive residual
+  # or a second slow compartment); the other three decay without limit. A
+  # series whose confidence set mixes the two has not resolved the floor,
+  # however decisively it appears to pick a "best" model -- and because the
+  # floor lies at or below the detection limit, the forms are hardest to
+  # separate exactly where the claim is made.
+  FLOOR_MODELS <- c("loglinear_tail", "biphasic", "geeraerd")
+  set_class <- vapply(strsplit(sel$confidence_set, ";\\s*"), function(ms) {
+    ms <- trimws(ms)
+    hasf <- any(ms %in% FLOOR_MODELS); hasn <- any(!(ms %in% FLOOR_MODELS))
+    if (hasf && hasn) "mixed" else if (hasf) "floor_only" else "floorless_only"
+  }, character(1))
+  sel$floor_resolution <- set_class
+  utils::write.csv(sel, file.path(DIR_TAB, "02_model_selection.csv"), row.names = FALSE)
+  msg(sprintf("floor resolved by the confidence set: %d floor-only, %d floorless-only, %d mixed",
+              sum(set_class == "floor_only"), sum(set_class == "floorless_only"),
+              sum(set_class == "mixed")))
+
+  # Evidence-weighted tally. Winner-take-all counting awards a whole series to
+  # a model that led by 1e-10; summing Akaike weights instead gives each model
+  # the share of the evidence it actually holds. Both are written, because the
+  # difference between them is the size of the artefact.
+  wt <- do.call(rbind, lapply(split(fits[fits$converged, ], fits$series_id[fits$converged]),
+                              function(g) {
+    d_aicc <- g$aicc - min(g$aicc)
+    w <- exp(-d_aicc / 2); w <- w / sum(w)
+    data.frame(model = g$model, weight = w, stringsAsFactors = FALSE)
+  }))
+  wsum <- stats::aggregate(weight ~ model, data = wt, FUN = sum)
+  wsum$weight <- round(wsum$weight, 4)
+  naive <- as.data.frame(table(sel$best_aicc), stringsAsFactors = FALSE)
+  names(naive) <- c("model", "n_series_won")
+  cmp <- merge(naive, wsum, by = "model", all = TRUE)
+  cmp$n_series_won[is.na(cmp$n_series_won)] <- 0L
+  names(cmp)[names(cmp) == "weight"] <- "evidence_weight_sum"
+  cmp$data_status <- TAG
+  cmp <- cmp[order(-cmp$evidence_weight_sum), ]
+  utils::write.csv(cmp, file.path(DIR_TAB, "02_model_evidence_weights.csv"),
+                   row.names = FALSE)
+  msg("evidence-weighted tally written to 02_model_evidence_weights.csv")
 }
 
 # =============================================================================

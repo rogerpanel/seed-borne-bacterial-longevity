@@ -128,6 +128,37 @@ in a document going to referees.
   documented fallback, and the scripts report which engine they used. The
   interval-censored arm and the Bayesian censored mixed model are skipped when
   their packages are absent.
+- **The primary-model comparison does not select a model, and says so.** Only
+  18 of 60 series have a confidence set of one at ΔAICc ≤ 2; 16 have two models
+  tied to within 1e-6 because Weibull–Mafart and Weibull–Peleg are
+  reparameterisations of one shape. The tally is reported as summed Akaike
+  weights alongside counts of wins, and the two disagree sharply — log-linear
+  wins the most series (20) and holds the fourth-largest share of the evidence
+  (10.6 of 60). Do not reinstate a single-winner tally.
+- **The resistant floor is not identified by these fits.** The confidence set
+  is unanimous for a floor in 12 of 60 series, unanimous against one in 30, and
+  mixed in 18. A floor and a heavy Weibull tail are indistinguishable above the
+  detection limit, which is the only region with data. `resistant_fraction`
+  stays tagged `[PRIOR]`; the viability-PCR arm, not more curve fitting, is
+  what would resolve it.
+
+### Fixed in the current revision
+
+- **Model scoring was comparing engines, not models.** Which engine a model
+  reached depended on whether it had a closed-form `formula` and which packages
+  were installed, so Geeraerd was scored by L-BFGS-B in all 60 series while the
+  rest went to `nlsLM` — and the `nls` engines treat a left-censored point as an
+  exact value at the detection limit, which is the practice this paper argues
+  against. Every model is now re-optimised and scored on one censored
+  objective, seeded from whatever engine found the basin, with restarts until
+  the optimiser stops improving. Geeraerd's weak showing is now a statement
+  about the model rather than about its optimiser.
+- **Censored values were assigned by recycling.**
+  `design$logN[cens] <- design$detection_limit` assigned the whole column into
+  the censored subset, so R recycled it and a censored row received an earlier
+  row's limit. Harmless while the limit is one constant, silently wrong the
+  moment it varies by assay or compartment — which the code downstream already
+  allows for. Both sides are now subset.
 
 ## Target venue
 

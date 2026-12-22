@@ -48,14 +48,36 @@ Six primary models are fitted to each series:
       \frac{e^{-k_{\max}t}\,(1+C_0)}{1 + C_0 e^{-k_{\max}t}} + N_{\mathrm{res}},
 \end{align}
 
-with $C_0 = e^{k_{\max} S_l} - 1$ and $S_l$ the shoulder length. Fitting uses
-\textsf{bioinactivation} where available, so that fits are traceable to a
-published maintained implementation rather than to our own algebra, with
-Levenberg--Marquardt (\textsf{minpack.lm}) and bounded \textsf{L-BFGS-B}
-fallbacks. Model selection is by AICc, which corrects for the small $n$
-characteristic of destructive-sampling designs; BIC is reported alongside
-because it is more conservative about the extra parameters in the biphasic and
-Geeraerd forms.
+with $C_0 = e^{k_{\max} S_l} - 1$ and $S_l$ the shoulder length.
+
+Fitting separates finding the optimum from scoring it, and the separation is
+load-bearing. Locating the basin uses \textsf{bioinactivation} where available,
+so that fits are traceable to a published maintained implementation rather than
+to our own algebra, with Levenberg--Marquardt (\textsf{minpack.lm}) and bounded
+\textsf{L-BFGS-B} fallbacks. Whichever engine succeeds, every model is then
+re-optimised and scored on one common objective: least squares on
+$\log_{10} N$ in which a left-censored observation contributes only when the
+prediction lies above the detection limit, the deterministic analogue of a
+Tobit likelihood. The optimiser is restarted from its own solution until it
+stops improving. Both steps exist because AICc compares models only if every
+model was scored on the same objective from an equally good optimum. They are
+not available in general: which engine a model reaches depends on whether it
+has a closed form and on which packages are installed, and the
+\textsf{nls}-family engines treat a censored observation as an exact value at
+the limit --- the practice this paper argues against. Scoring under the mixture
+compares engines as much as models, and the comparison then favours whichever
+form happened to get the better optimiser.
+
+Selection is by AICc, which corrects for the small $n$ characteristic of
+destructive-sampling designs; BIC is reported alongside because it is more
+conservative about the extra parameters in the biphasic and Geeraerd forms. We
+do not report a single selected model per series. Each series carries its
+confidence set, the models within $\Delta\mathrm{AICc} \le 2$ of the leader,
+and the tally across series is reported as summed Akaike weights as well as
+counts of wins. Two of the six forms are reparameterisations of one Weibull
+shape and converge to identical fits, so a rule that names one winner per
+series reports its own tie-breaking in those cases. Section~\ref{sec:results}
+gives the size of that effect on these data.
 
 We expect a tailed or biphasic shape to win, and on mechanistic rather than
 merely empirical grounds: a two-compartment culturable $\leftrightarrow$ VBNC
