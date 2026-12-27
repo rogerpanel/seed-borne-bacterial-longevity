@@ -151,15 +151,32 @@ and, more importantly, what the search does *not* cover: Scopus, Web of
 Science, CABI, theses, extension bulletins, and the non-English and pre-1970
 literature where long storage series are most likely to be hiding.
 
-**The search found a near-miss that the manuscript must deal with.** Guan et
+**The search found a near-miss, and it was chased as far as it goes.** Guan et
 al. (2021, *Biosystems Engineering*) report fitted inactivation kinetics for
 *Acidovorax citrulli* on watermelon seed, resolved by seed component and water
-activity. That is very close to the quantity this framework says nobody has
-measured. It appears to be a thermal-disinfection study, whose parameters would
-not describe a lot ageing in a store — but that judgement currently rests on
-the title, because the paper is paywalled and was not read. The Introduction
-and Supplementary S1 both say so explicitly, and the novelty claim is written
-as provisional on that reading. **Read it before submitting.**
+activity — very close to the quantity this framework says nobody has measured.
+
+It could not be read. No abstract is deposited with Crossref, OpenAlex or
+Semantic Scholar; no open copy exists; ScienceDirect returns HTTP 403 to
+automated clients. So the distinction rests on three converging lines of
+circumstantial evidence rather than on the text:
+
+1. The title names *thermal* inactivation.
+2. The same authors' follow-up develops a **radio-frequency pasteurisation
+   process** for the same organism on the same crop (Guan et al. 2024,
+   *Biosystems Engineering* 243:119–129) — which is what such kinetics get
+   measured for.
+3. All eight works citing it are radio-frequency or thermal process
+   engineering. One, from the same group, states the sequence outright:
+   thermal inactivation kinetics as a function of temperature and water
+   activity, then RF heating validated against those kinetics.
+
+That is strong, and the manuscript now argues it explicitly in the
+Introduction and Supplementary S1 instead of resting on the title. **It is
+still an inference, and the text says so.** Getting the full text through
+institutional access remains the first task of Arm A — it is one library
+request, and it would convert the paper's central novelty claim from
+well-argued to settled.
 
 ## What this paper claims to be
 
