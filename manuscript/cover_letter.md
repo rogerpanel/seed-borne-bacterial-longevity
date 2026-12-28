@@ -16,7 +16,7 @@
 
 Dear [Editor],
 
-We submit for consideration as a [Research article / Research
+I submit for consideration as a [Research article / Research
 paper / Standards and diagnostics article] the manuscript **"Longevity of
 seed-borne phytopathogenic bacteria: seed moisture, storage environment, tissue
 localisation and implications for seed health testing."**
@@ -31,7 +31,7 @@ ISTA's own validated method text states that the final sample size depends on
 "the tolerance standard and the detection limit", and then supplies neither the
 tolerance nor the coupling function.
 
-This manuscript supplies the coupling function. We fit the predictive-
+This manuscript supplies the coupling function. I fit the predictive-
 microbiology primary-model family to seed-storage survival with explicit
 censoring at the detection limit, add a Bigelow-type secondary model in storage
 temperature and seed moisture content, and chain the fitted decline to a
@@ -92,10 +92,42 @@ opening with:
 > and EPPO PM 7/98 performance characteristics. *Plant Disease* has published
 > both the PMA-qPCR and long-amplicon viability-qPCR seed papers this work
 > builds on, and the *Xanthomonas hortorum* pv. *carotae* seed-lot population
-> distribution study on which our clustering parameter depends, so the
+> distribution study on which the clustering parameter depends, so the
 > methodological lineage of the paper sits in your pages.
 
+## Variant A2 — *Food Security* (Springer) — **primary route**
+
+This is the variant to use. *Food Security* takes the seed-health-testing
+argument without requiring a laboratory arm, which is the arm this manuscript
+does not have. Lead with the policy consequence and keep the kinetics as
+machinery:
+
+> Seed lots are tested to a sampling plan that treats a lot as a fixed object.
+> It is not one: the pathogen population on stored seed declines, the decline
+> depends on storage temperature and seed moisture, and the sample size needed
+> to hold a buyer's risk at a stated level therefore depends on how old the lot
+> is. No published study reports a decay parameter for any phytopathogenic
+> bacterium ageing on seed, so no sampling plan in use can account for this. I
+> supply the coupling function that would, derive the estimator and its
+> identifiability limits, and show with a value-of-information analysis which
+> single parameter is worth measuring first. The consequence is a food-security
+> consequence: a mis-specified seed-health test moves pathogens between
+> countries in certified lots.
+
+State plainly, in the letter as in the paper, that the reported quantities are
+generated from tabulated parameters rather than measured, and that the
+contribution offered is the structure and its estimators. An editor who learns
+that from the manuscript rather than the letter will reject it for the
+concealment and not for the gap.
+
 ## Variant B — *Phytopathology*
+
+> **Do not use this variant as written.** It claims the first inactivation-kinetic
+> parameters reported for a seed-borne phytopathogenic bacterium. No such
+> parameters have been measured: Arm A located none in the literature and the
+> quantities in the manuscript are generated from tabulated priors. The claim
+> only becomes true once the storage experiment has run. Until then this
+> variant would misrepresent the work to an editor.
 
 Lead with the kinetics and the localisation mechanism rather than the sampling
 recommendation:
@@ -113,7 +145,7 @@ Lead with the standards gap:
 > EPPO PM 7/98 specifies the performance characteristics a diagnostic test must
 > report, and ISTA's validated methods specify sampling, but neither supplies the
 > function that connects a test's performance to the sample size a given lot
-> requires. We supply it, express every parameter in PM 7/98 terms, and propose a
+> requires. I supply it, express every parameter in PM 7/98 terms, and propose a
 > lot-age-dependent sampling recommendation for consideration by the Panel on
 > Diagnostics and Quality Assurance.
 
@@ -123,7 +155,7 @@ Lead with the co-parameterisation:
 
 > The Ellis–Roberts seed viability equation is log-linear in seed moisture
 > content and temperature and is therefore structurally a Bigelow-type secondary
-> inactivation model. We exploit that parallel to put seed longevity and pathogen
+> inactivation model. I exploit that parallel to put seed longevity and pathogen
 > longevity on a single axis, and express the result as years until a lot falls
 > below the epidemiological infection threshold versus years until it falls below
 > commercial germination.

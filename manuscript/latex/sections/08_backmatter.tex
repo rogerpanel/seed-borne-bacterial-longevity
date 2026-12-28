@@ -1,6 +1,63 @@
-\section*{Data and code availability}
-\addcontentsline{toc}{section}{Data and code availability}
+% =============================================================================
+% Declarations.
+%
+% Food Security returns a submission whose declarations are incomplete, and
+% requires the section before the reference list with every item listed --
+% "Not applicable" where an item does not apply, rather than omitted.
+%
+% Two items cannot be settled from the repository and are marked
+% ACTION REQUIRED. They are facts about the author, not about the work, and
+% must be set by the author before submission.
+% =============================================================================
+\section*{Declarations}
+\addcontentsline{toc}{section}{Declarations}
 
+\paragraph{Funding.}
+\ifanon
+  Withheld for anonymous review.
+\else
+  % ACTION REQUIRED -- replace with the funder and grant number, or keep the
+  % no-funding wording if that is accurate. Seed-industry funding, if any, must
+  % be declared explicitly: this paper recommends a change that alters testing
+  % costs.
+  The author declares that no funds, grants or other support were received
+  during the preparation of this manuscript.
+\fi
+
+\paragraph{Competing interests.}
+\ifanon
+  Withheld for anonymous review.
+\else
+  % ACTION REQUIRED -- confirm before submission.
+  The author has no relevant financial or non-financial interests to disclose.
+\fi
+
+\paragraph{Ethics approval.} Not applicable. This study involved no human
+participants, no animals and no field release of a plant pathogen.
+
+\paragraph{Consent to participate.} Not applicable.
+
+\paragraph{Consent for publication.} Not applicable.
+
+\paragraph{Author contributions.}
+\ifanon
+  Withheld for anonymous review.
+\else
+  The sole author conceived the study, derived the coupling model and its
+  estimators, wrote the analysis software, carried out the literature search
+  and the analysis, prepared the figures, and wrote the manuscript.
+\fi
+
+\paragraph{Use of generative artificial intelligence.}
+The author used Claude Code, a large language model assistant, in preparing
+this manuscript: for drafting and editing prose, writing and debugging the
+analysis and figure code, and running the registry searches reported in
+Supplementary Methods~\ref{sup:search}. All model specifications, analytical
+decisions and interpretations are the author's own, and the author reviewed
+and verified the output and takes full responsibility for the content. No
+generative tool is listed as an author.
+
+\paragraph{Data and code availability.}
 \ifanon
   All analysis code, the parameter-provenance table, the staged figure data and
   the manuscript source are available in a public repository, withheld here to
@@ -16,36 +73,13 @@
   versioned Zenodo record and is citable independently of this paper. Arm~A
   reproduces end to end from public sources in a self-contained cloud notebook.
   Public source files are recorded with their SHA-256 checksums, retrieval URLs
-  and HTTP status. No new sequence data are reported.
-\fi
-
-\section*{Author contributions}
-\addcontentsline{toc}{section}{Author contributions}
-\ifanon
-  Withheld for anonymous review.
-\else
-  [To complete, by CRediT taxonomy.]
-\fi
-
-\section*{Funding}
-\addcontentsline{toc}{section}{Funding}
-\ifanon
-  Withheld for anonymous review.
-\else
-  [To complete. Seed-industry funding, if any, must be declared explicitly:
-  this paper makes a recommendation that changes testing costs.]
-\fi
-
-\section*{Competing interests}
-\addcontentsline{toc}{section}{Competing interests}
-\ifanon
-  Withheld for anonymous review.
-\else
-  [To complete.]
+  and HTTP status. No new sequence data are reported. No measured seed-storage
+  survival data are reported; the quantities in Section~\ref{sec:results} are
+  generated from the parameter values of Table~\ref{tab:parameters}.
 \fi
 
 \ifanon\else
 \section*{Acknowledgements}
 \addcontentsline{toc}{section}{Acknowledgements}
-[To complete.]
+% ACTION REQUIRED -- complete or delete before submission.
 \fi
