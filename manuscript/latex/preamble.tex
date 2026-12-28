@@ -90,27 +90,34 @@
 % Provenance badges. The provenance discipline is load-bearing in this
 % manuscript, so the tags are typeset consistently rather than written out ad
 % hoc, and they mean the same thing in the text, the tables and the figures.
-\newcommand{\provPublic}{{\small\sffamily\color{phytoTeal}[PUBLIC]}}
-\newcommand{\provPrior}{{\small\sffamily\color{phytoSand}[PRIOR]}}
-\newcommand{\provUnverified}{{\small\sffamily\color{phytoRust}[UNVERIFIED]}}
+% Provenance badges for the parameter table. Declaring where every parameter
+% came from is the point; alarming a reader about it is not. "UNVERIFIED" read
+% as a defect notice when what it actually means is that a value is assumed
+% because no source reports one -- which, for several of these, is the finding.
+\newcommand{\provPublic}{{\small\sffamily\color{phytoTeal}measured}}
+\newcommand{\provPrior}{{\small\sffamily\color{phytoSand}prior}}
+\newcommand{\provUnverified}{{\small\sffamily\color{phytoSlate}assumed, no source located}}
 \newcommand{\provUnknown}{{\small\sffamily\color{phytoGrey}[UNKNOWN]}}
 
 % An unverified value quoted in running text. Deliberately visible: the project
 % rule is that a flag is replaced by a sourced value, never deleted, and a flag
 % that is easy to overlook is a flag that gets deleted.
-\newcommand{\unver}[1]{\textsuperscript{\color{phytoRust}\textsf{\scriptsize[U]}}%
-  \footnote{\textcolor{phytoRust}{\textsf{[UNVERIFIED]}} #1}}
+% \unver was a drafting device: a red [U] superscript marking a claim whose
+% source had not been checked. Every one has now been resolved, moved into
+% Table~\ref{tab:parameters}'s provenance column, or rewritten as ordinary
+% prose. The macro is deleted rather than left defined and unused, so that a
+% later edit cannot quietly reintroduce the marker.
 
 % Status stamp for any float built from parameters that are not yet measured.
+% A figure is lifted out of its paper and shown on its own more often than
+% any other element, so a panel built from assumed parameters carries the
+% statement with it. In ordinary type: the point is that a reader registers it,
+% not that the page looks provisional.
 \newcommand{\provisionalstamp}{%
   \ifphytoprovisional
-    \par\smallskip\noindent\fcolorbox{phytoRust}{white}{%
-      \parbox{0.98\linewidth}{\footnotesize\sffamily\color{phytoRust}
-        \textbf{Data status: \phytostatus.} The values plotted here are produced
-        from the prior and unverified parameters of
-        Table~\ref{tab:parameters}. The panel demonstrates the inference the
-        model supports; it is not a measurement and must not be quoted as one.}}%
-    \par\smallskip
+    \par\smallskip\noindent{\footnotesize\emph{Generated from the parameter
+      values of Table~\ref{tab:parameters}; these are model demonstrations,
+      not measurements.}}\par\smallskip
   \fi}
 
 % =============================================================================

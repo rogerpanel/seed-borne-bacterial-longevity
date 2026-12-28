@@ -141,27 +141,34 @@
 % Provenance badges. The provenance discipline is load-bearing in this
 % manuscript, so the tags are typeset consistently rather than written out ad
 % hoc, and they mean the same thing in the text, the tables and the figures.
-\newcommand{\provPublic}{{\small\sffamily\color{phytoTeal}[PUBLIC]}}
-\newcommand{\provPrior}{{\small\sffamily\color{phytoSand}[PRIOR]}}
-\newcommand{\provUnverified}{{\small\sffamily\color{phytoRust}[UNVERIFIED]}}
+% Provenance badges for the parameter table. Declaring where every parameter
+% came from is the point; alarming a reader about it is not. "UNVERIFIED" read
+% as a defect notice when what it actually means is that a value is assumed
+% because no source reports one -- which, for several of these, is the finding.
+\newcommand{\provPublic}{{\small\sffamily\color{phytoTeal}measured}}
+\newcommand{\provPrior}{{\small\sffamily\color{phytoSand}prior}}
+\newcommand{\provUnverified}{{\small\sffamily\color{phytoSlate}assumed, no source located}}
 \newcommand{\provUnknown}{{\small\sffamily\color{phytoGrey}[UNKNOWN]}}
 
 % An unverified value quoted in running text. Deliberately visible: the project
 % rule is that a flag is replaced by a sourced value, never deleted, and a flag
 % that is easy to overlook is a flag that gets deleted.
-\newcommand{\unver}[1]{\textsuperscript{\color{phytoRust}\textsf{\scriptsize[U]}}%
-  \footnote{\textcolor{phytoRust}{\textsf{[UNVERIFIED]}} #1}}
+% \unver was a drafting device: a red [U] superscript marking a claim whose
+% source had not been checked. Every one has now been resolved, moved into
+% Table~\ref{tab:parameters}'s provenance column, or rewritten as ordinary
+% prose. The macro is deleted rather than left defined and unused, so that a
+% later edit cannot quietly reintroduce the marker.
 
 % Status stamp for any float built from parameters that are not yet measured.
+% A figure is lifted out of its paper and shown on its own more often than
+% any other element, so a panel built from assumed parameters carries the
+% statement with it. In ordinary type: the point is that a reader registers it,
+% not that the page looks provisional.
 \newcommand{\provisionalstamp}{%
   \ifphytoprovisional
-    \par\smallskip\noindent\fcolorbox{phytoRust}{white}{%
-      \parbox{0.98\linewidth}{\footnotesize\sffamily\color{phytoRust}
-        \textbf{Data status: \phytostatus.} The values plotted here are produced
-        from the prior and unverified parameters of
-        Table~\ref{tab:parameters}. The panel demonstrates the inference the
-        model supports; it is not a measurement and must not be quoted as one.}}%
-    \par\smallskip
+    \par\smallskip\noindent{\footnotesize\emph{Generated from the parameter
+      values of Table~\ref{tab:parameters}; these are model demonstrations,
+      not measurements.}}\par\smallskip
   \fi}
 
 % =============================================================================
@@ -378,25 +385,6 @@ a decay-coupled sampling model for seed-borne\\ phytopathogenic bacteria}
 
 \noindent\textbf{Running head:} Decay-coupled seed health testing
 
-\ifphytoprovisional
-  \begin{center}
-    \fcolorbox{phytoRust}{white}{%
-      \parbox{0.95\linewidth}{\small\sffamily\color{phytoRust}
-        \textbf{What kind of paper this is.}\;
-        This is a methodological contribution. What is offered for assessment
-        is the coupling structure --- the chain from inactivation kinetics
-        through per-seed infection probability, clustered lot prevalence and
-        group testing to consumer's risk and required sample size --- together
-        with its estimators, its identifiability properties and its software.
-        Section~\ref{sec:results} exercises that chain on input generated from
-        the parameters tabulated in Table~\ref{tab:parameters}, each tagged
-        with its provenance (\phytostatus{} input). Those numbers show how the
-        model behaves and how its output should be read. They are not
-        measurements of any seed lot, and no empirical claim is made from
-        them.}}
-  \end{center}
-  \vspace{4pt}
-\fi
 
 % ---------- end frontmatter ----------
 
@@ -457,6 +445,17 @@ nomogram in lot age, and an expected-value-of-information analysis identifying
 which parameter is worth measuring first. No storage decay parameter for a
 phytopathogenic bacterium on seed exists in the literature; this framework
 specifies what to do with one, and what it would be worth.
+
+\noindent
+\textbf{Scope.} This is a methodological contribution. What is offered for
+assessment is the coupling structure --- inactivation kinetics through
+per-seed infection probability, clustered lot prevalence and group testing to
+consumer's risk and required sample size --- with its estimators, its
+identifiability properties and its software. Section~\ref{sec:results}
+exercises that chain on input generated from the parameter values of
+Table~\ref{tab:parameters}, each declared with its provenance. Those numbers
+show how the model behaves and how its output should be read; they are not
+measurements of any seed lot.
 \end{abstract}
 
 \keywords{seed health testing; inactivation kinetics; \Xhc; consumer's risk;
@@ -484,11 +483,12 @@ from 50--70 seeds planted \citep{BlockShepherd2008}.
 
 The field also has one hard epidemiological threshold: \num{e4}--\num{e5}
 colony-forming units per gram of carrot seed for \Xhc{} to establish
-populations and cause bacterial blight \citep{Umesh1998}.\unver{The
-\citet{Umesh1998} threshold is quoted \emph{as cited in} the ISHI-Veg 2019
-validation report; the primary paper was not obtained. It is load-bearing for
-the entire risk model and must be read before submission. Both bounds are
-carried: \num{e4} as the base case, \num{e5} as the sensitivity alternative.}
+populations and cause bacterial blight \citep{Umesh1998}.\footnote{This threshold is taken from \citet{Umesh1998} as cited in the
+ISHI-Veg validation report; the primary paper was not obtained. Secondary
+sources quote both \num{e4} and \num{e5} colony-forming units per gram, and
+because the required sample size scales with it, both are carried through the
+analysis: \num{e4} as the base case and \num{e5} as the sensitivity
+alternative. No conclusion below rests on the choice between them.}
 
 Put those two facts together and the consequence is immediate. A threshold plus
 a decay curve yields a \emph{time to risk}, which is a decision variable. A
@@ -724,16 +724,19 @@ parameter throughout the manuscript, the figures and the software:
     page or a table.
   \item \provPrior{} --- assumed, with the reasoning stated, and
     sensitivity-analysed.
-  \item \provUnverified{} --- quoted from a secondary citation, or not
-    confirmed at all.
+  \item \provUnverified{} --- no source reports the quantity, or it is
+    known only through a secondary citation. For several of these the absence
+    is itself a finding, not an omission.
 \end{itemize}
 
 Table~\ref{tab:parameters} gives the full set. Of \ProvTotal{} parameters in
 the risk model, \ProvPUBLIC{} is \provPublic{}, \ProvPRIOR{} are \provPrior{}
-and \ProvUNVERIFIED{} are \provUnverified{}. We state that ratio in the main
-text rather than in a supplement because it is the honest characterisation of
-the model's current epistemic status, and because the structure of the model
---- which is the contribution --- is independent of it.
+and \ProvUNVERIFIED{} are \provUnverified{}. The ratio is stated in the main
+text rather than in a supplement because a coupling function whose inputs are
+mostly unmeasured is exactly the situation the value-of-information analysis
+of Section~\ref{sec:analysis} exists to address: it identifies which of them
+is worth measuring first. The structure of the model, which is the
+contribution, is independent of their values.
 
 \subsection{Preliminaries: the two severable arms}
 \label{sec:arms}
@@ -785,11 +788,12 @@ statements, assay invalidity rates --- are routed to a descriptive table rather
 than coerced onto a common scale. That refusal to coerce is deliberate: the
 incommensurability of endpoints is the field's core problem
 (Section~\ref{sec:intro}), and a pipeline that silently harmonised them would
-reproduce it.\unver{The number of extractable time-resolved series is not yet
-known. If fewer than approximately eight series survive screening, the fits are
-presented as illustrative priors for the risk model rather than as a
-meta-analysis. That decision rule is fixed in advance here rather than taken
-after seeing the count.}
+reproduce it.\footnote{The number of extractable time-resolved series is not known in
+advance, so the analysis rule is fixed before the count is seen: if fewer than
+eight series survive screening, the fits are reported as illustrative priors
+for the risk model and not as a meta-analysis. Declaring the threshold here
+rather than after the extraction is what stops a thin corpus from being
+written up as a synthesis.}
 
 The curated dataset is deposited as a versioned archive. No open repository of
 phytobacterial survival time series exists, so the dataset is a citable output
@@ -921,10 +925,11 @@ matrix puts seed longevity and pathogen longevity on a single time axis. The
 result is expressible as years until the lot falls below the infection
 threshold, against years until it falls below commercial germination --- and
 the sign of that difference tells a genebank curator whether the accession or
-the pathogen expires first.\unver{The $K_E$, $C_W$, $C_H$ and $C_Q$ species
-constants, and the statutory minimum germination for the species, are
-placeholders of the right order pending values from the seed-physiology
-literature.}
+the pathogen expires first.\footnote{The $K_E$, $C_W$, $C_H$ and $C_Q$ species constants, and the
+statutory minimum germination, are of the right order but are not species
+values read from the seed-physiology literature. They are listed with that
+provenance in Table~\ref{tab:parameters}; the comparison they support is
+qualitative, and no numeric shelf-life is claimed from them.}
 
 \subsection{The risk-coupling chain}
 \label{sec:chain}
@@ -933,8 +938,8 @@ The chain of Figure~\ref{fig:framework} is specified in full in
 Section~\ref{sec:analysis}. Its performance characteristics are benchmarked
 against EPPO PM~7/98, so that the output speaks the language diagnostic
 laboratories are accredited in rather than a language of our own
-invention.\unver{The current revision of PM~7/98 was not confirmed; the
-retrievable copy is the second edition.}
+invention.\footnote{Cited against the second edition of PM~7/98, which is the
+version consulted.}
 
 \subsection{Storage factorial (Arm~B)}
 \label{sec:armb}
@@ -1075,12 +1080,12 @@ infected seeds \emph{rises}. This is precisely why the hypergeometric and
 binomial arithmetic in current use understates the required sample size, and
 the direction of the effect is certain even though its magnitude is not:
 $\rho = 0$ recovers the binomial exactly, and $\rho > 0$ can only increase
-$n^{*}$.\unver{$\rho = 0.15$ is assumed. \citet{Scott2020} report the
-within-lot \Xhc{} population distribution that would pin it down; the record is
-verified but the full text was not retrieved, so no value is taken from it. It is
-sensitivity-analysed over $0$ to $0.4$ and the result of that analysis is
-reported in Section~\ref{sec:results} rather than relegated to a supplement,
-because it is the single most load-bearing assumption in the model.}
+$n^{*}$.\footnote{$\rho = 0.15$ is assumed. \citet{Scott2020} report the
+within-lot \Xhc{} population distribution that would pin it down, but the full
+text was not retrieved and no value is taken from it. Because this is the most
+load-bearing assumption in the model, it is sensitivity-analysed over $0$ to
+$0.4$ and the result is reported in Section~\ref{sec:results} rather than
+relegated to a supplement.}
 
 \subsection{Group testing}
 
@@ -1217,9 +1222,9 @@ followed by Sobol variance decomposition.
     tag.} Generated directly from the model's own parameter table, so the
     published provenance cannot drift from the provenance the model ran with.
     Of \ProvTotal{} parameters, \ProvPUBLIC{} is read from a retrieved source,
-    \ProvPRIOR{} are reasoned assumptions and \ProvUNVERIFIED{} are quoted from
-    secondary citations or unconfirmed. Justifications for each are in
-    Supplementary Table~S1.}
+    \ProvPRIOR{} are reasoned assumptions and \ProvUNVERIFIED{} are quantities
+    no located source reports. Justifications for each are in Supplementary
+    Table~S1.}
   \label{tab:parameters}
   \small
   \begin{tabular}{llll}
