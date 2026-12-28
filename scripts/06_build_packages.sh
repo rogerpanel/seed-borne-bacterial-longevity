@@ -105,11 +105,92 @@ fi
 sed -i 's/^\\anonfalse.*/\\anontrue          % anonymous review build (set by scripts\/06_build_packages.sh)/' "$ANON/main.tex"
 grep -q '^\\anontrue' "$ANON/main.tex" || { echo "[06] FAILED: switch not set." >&2; exit 1; }
 
+# ------------------------------------------- redact the staged source -------
+# Flipping the switch anonymises the PDF. It does NOT anonymise the .tex files
+# that ship beside it, and a reviewer package contains both: until this step
+# existed, frontmatter.tex went out with the author's name, e-mail and
+# affiliation sitting in plain text behind \else, for anyone who unzipped the
+# archive. A check that reads only the compiled PDF cannot see that.
+python3 - "$ANON" <<'REDACT_PY'
+import os, re, sys
+root = sys.argv[1]
+
+fm = os.path.join(root, 'frontmatter.tex')
+src = open(fm, encoding='utf-8').read()
+pat = re.compile(r'\\ifanon\s*\n\s*\\author\{\}\s*\n\s*\\date\{\}\s*\n\\else\b.*?\n\\fi\b', re.S)
+# A plain replacement string would be scanned for backslash escapes, and this
+# replacement is nothing but backslashes. Pass a function so it is taken
+# literally.
+REPL = ('\\ifanon\n  \\author{}\n  \\date{}\n\\else\n'
+        '  % The author block is removed from the anonymous package, not merely\n'
+        '  % switched off: a reader who flips \\anontrue back must not recover it.\n'
+        '  \\author{}\n  \\date{}\n\\fi')
+out, n = pat.subn(lambda m: REPL, src)
+if n != 1:
+    sys.exit('[06] FAILED: expected exactly one author block in frontmatter.tex, found %d.' % n)
+open(fm, 'w', encoding='utf-8').write(out)
+
+# Repository URLs identify the author as surely as a name does.
+for dirpath, _, names in os.walk(root):
+    for name in names:
+        if not name.endswith(('.tex', '.bib', '.md')):
+            continue
+        p = os.path.join(dirpath, name)
+        t = open(p, encoding='utf-8', errors='replace').read()
+        u = re.sub(r'https?://(?:www\.)?github\.com/[^\s},)]*',
+                   '[repository URL withheld for anonymous review]', t)
+        if u != t:
+            open(p, 'w', encoding='utf-8').write(u)
+REDACT_PY
+[[ $? -eq 0 ]] || { echo "[06] FAILED: source redaction did not complete." >&2; exit 1; }
+
+# The repository README names the target journal, the scoring scheme and the
+# host institution. None of that belongs in a reviewer's hands.
+cat > "$ANON/README.md" <<'ANON_README'
+# Anonymous review package
+
+This archive holds the LaTeX source and the compiled PDF of a manuscript
+submitted for double-anonymous peer review.
+
+Author names, affiliations, funding, acknowledgements, repository identifiers
+and the project README have been withheld. They are removed from the source in
+this package, not merely switched off, so recompiling will not reveal them.
+
+## Compiling
+
+    latexmk -pdf main.tex
+
+`main.pdf` is included for reviewers who would rather not compile.
+
+## Data status
+
+Quantitative values in this version are generated from the declared parameter
+priors rather than measured, and every figure and table built from them is
+stamped accordingly in the document itself. The front matter states what the
+paper offers for assessment and what it does not claim.
+ANON_README
+
 build_pdf "$ANON" "anonymous"
 
 # ------------------------------------------------- verify the anonymisation --
 say "verifying the anonymous version ..."
 FAIL=0
+
+# Strings that must not reach a reviewer, in the PDF or in any file beside it.
+# Derived from what frontmatter.tex and the back matter actually contain: when
+# the author block changes, THIS LIST MUST CHANGE WITH IT. A check that greps
+# for a placeholder the document no longer holds passes without testing
+# anything, which is worse than no check at all. Match 'Friendship', not
+# "Peoples' Friendship" -- pdftotext renders the apostrophe as U+2019, which a
+# one-byte '.' will not match.
+# The postcode is bounded on both sides: an unbounded '117198' also matches
+# inside floats such as 4.2117198048086, which occur in the staged figure data
+# and would abort every build on a coincidence.
+IDENTITY_PATTERNS=( 'Niambe' 'Obed' 'Kohol' 'obedkohol' 'RUDN' 'Friendship' \
+                    'Institute of Environmental Engineering' \
+                    '(^|[^0-9])117198([^0-9]|$)' \
+                    'Russian Federation' 'github\.com/' \
+                    '\[Author One\]' '\[Author Two\]' '\[Department, Institution' )
 if command -v pdftotext >/dev/null 2>&1; then
   pdftotext -q "$ANON/main.pdf" "$WORK/anon.txt" || true
   # Tokens that must NOT appear. Add real author surnames here before the first
@@ -121,10 +202,7 @@ if command -v pdftotext >/dev/null 2>&1; then
   # anything, which is worse than no check at all. NB: match
   # 'Friendship University', not "Peoples' Friendship" -- pdftotext renders
   # the apostrophe as U+2019, which a one-byte '.' will not match.
-  for pat in 'Niambe' 'Obed' 'Kohol' 'RUDN' 'Friendship University' \
-             'Institute of Environmental Engineering' 'obedkohol' '117198' \
-             '\[Author One\]' '\[Author Two\]' 'github\.com/' 'Acknowledgements' \
-             '\[Department, Institution'; do
+  for pat in "${IDENTITY_PATTERNS[@]}" 'Acknowledgements'; do
     if grep -qE "$pat" "$WORK/anon.txt"; then
       echo "[06]   LEAK: '$pat' appears in the anonymous PDF." >&2
       FAIL=1
@@ -147,6 +225,19 @@ if command -v pdfinfo >/dev/null 2>&1; then
     FAIL=1
   fi
 fi
+
+# ------------------------------------- the files that ship beside the PDF ---
+# This is the check whose absence shipped an "anonymous" package containing the
+# author's name, e-mail and affiliation in frontmatter.tex. The PDF was clean;
+# the archive was not. Scan everything that goes into the zip.
+while IFS= read -r f; do
+  for pat in "${IDENTITY_PATTERNS[@]}"; do
+    if grep -qiE "$pat" "$f"; then
+      echo "[06]   LEAK: '$pat' appears in ${f#$ANON/} inside the anonymous package." >&2
+      FAIL=1
+    fi
+  done
+done < <(find "$ANON" -type f ! -name '*.pdf' ! -name 'build.log')
 
 if [[ $FAIL -ne 0 ]]; then
   echo "[06] ABORTING: the anonymous package is not anonymous. Nothing was written." >&2
