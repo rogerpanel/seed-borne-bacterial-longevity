@@ -1,0 +1,32 @@
+% Shared preamble for the two cover letters. Kept separate so a change to the
+% letterhead does not have to be made twice.
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\usepackage{parskip}
+\usepackage{microtype}
+\setlist[enumerate]{itemsep=2pt,topsep=4pt}
+\setlist[itemize]{itemsep=2pt,topsep=4pt}
+\pagestyle{empty}
+\newcommand{\letterhead}{%
+  {\raggedright
+   Obed Kohol Niambe\\
+   Institute of Environmental Engineering\\
+   Peoples' Friendship University of Russia (RUDN University)\\
+   Moscow 117198, Russian Federation\\
+   \href{mailto:obedkohol@gmail.com}{obedkohol@gmail.com}\par}
+  \vspace{1.2em}
+  29 December 2026
+  \vspace{1.2em}\par}
+\newcommand{\signoff}{%
+  \vspace{1.4em}\par
+  Yours sincerely,
+  \vspace{2.2em}\par
+  Obed Kohol Niambe\par}
+% Items the author must settle before sending. Visible on purpose: a
+% placeholder that does not announce itself is a placeholder that gets sent.
+\newcommand{\confirm}[1]{\textbf{[CONFIRM: #1]}}

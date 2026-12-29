@@ -1,0 +1,150 @@
+% =============================================================================
+% Cover letter: Food Security (Springer)
+%
+% Food Security requires suggested reviewers at submission.
+% Compile: pdflatex cover_letter_food_security.tex
+% =============================================================================
+\documentclass[11pt,a4paper]{article}
+\input{preamble_letter}
+
+\begin{document}
+\onehalfspacing
+\letterhead
+
+\noindent To the Editor-in-Chief, \emph{Food Security}
+
+\bigskip
+
+\noindent\textbf{Submission}
+
+\medskip
+
+I submit \textbf{``\confirm{title as on the title page}''} for consideration as
+a research article.
+
+\bigskip
+
+\noindent\textbf{The problem}
+
+\medskip
+
+Seed lots are certified against a sampling plan that treats a lot as a fixed
+object. It is not one. The pathogen population on stored seed declines, the
+rate of decline depends on storage temperature and seed moisture, and the
+sample size needed to hold a buyer's risk at a stated level therefore depends
+on how old the lot is. Validated International Seed Testing Association methods
+make the final sample size depend on a tolerance standard and a detection
+limit, and supply neither the tolerance nor the function that couples them to
+lot age.
+
+A registry search of 1{,}202 records found \textbf{no fitted decay parameter
+--- no decimal reduction time, half-life, Weibull parameter or time to
+extinction --- for any phytopathogenic bacterium ageing on seed in storage},
+and none coupling such decay to the seed health test meant to detect it. The
+nearest published kinetics come from thermal disinfection, at temperatures a
+stored lot never sees. Meanwhile \emph{Acidovorax citrulli} has been recovered
+from cucurbit germplasm held below 5\,\textdegree C for more than 35 years.
+
+This is a food-security problem rather than a plant-pathology problem alone. A
+mis-specified seed-health test moves pathogens between countries inside
+certified lots, and the certificate is the instrument on which cross-border
+trade in planting material rests.
+
+\bigskip
+
+\noindent\textbf{What the paper contributes}
+
+\medskip
+
+This is a \textbf{methods paper}, and I state that plainly here because an
+editor who learns it from the manuscript rather than the letter would be right
+to reject it for the concealment rather than for the gap.
+
+It supplies the coupling function that a lot-age-aware sampling plan requires:
+six predictive-microbiology primary models fitted to seed-storage survival
+under censoring at the detection limit, with a secondary model in storage
+temperature and seed moisture; the fitted decline chained to a single-hit
+dose--response, a beta-binomial lot-prevalence model with within-lot
+clustering, and a group-testing detection layer parameterised from published
+ring-test performance. The chain yields consumer's risk and, by inversion, the
+sample size required at a given lot age.
+
+\textbf{Exercising the chain shows the required sample size rising with lot age
+under cool dry storage rather than falling}, and tissue localisation raising
+survival while lowering detectability. A sampling plan that ignores lot age is
+therefore mis-specified, and the error has a direction the formula in current
+use cannot represent --- it under-samples exactly the old, well-stored lots
+that are most likely to move in trade.
+
+The reported quantities are \textbf{generated from tabulated parameters rather
+than measured}, and the manuscript says so in the abstract, in every figure
+note and in the provenance table, where each parameter carries its source. What
+is offered is the structure, its estimators, the limits of what they identify,
+and a value-of-information analysis showing which single parameter is worth
+measuring first. The censoring discipline is part of the contribution: a
+non-detect at the detection limit is data, not a zero and not a missing value,
+and the two common mishandlings bias the fitted rate in opposite directions.
+
+Arm~A, the literature extraction, reproduces end to end from public sources in
+a self-contained notebook.
+
+\bigskip
+
+\noindent\textbf{Compliance}
+
+\medskip
+
+\begin{itemize}
+  \item Research article; abstract 243 words; approximately 7{,}760 words of
+        body text excluding abstract, keywords, references, figures and tables.
+  \item Continuous line numbering throughout.
+  \item Declarations section before the references, with every required item
+        addressed and ``Not applicable'' where an item does not apply.
+  \item All analysis code, the parameter-provenance table and the manuscript
+        source are in a public repository, to be archived at Zenodo on
+        acceptance.
+\end{itemize}
+
+\bigskip
+
+\noindent\textbf{Declarations}
+
+\medskip
+
+The work is original, is not under consideration elsewhere, and has not been
+published in whole or in part. I am the sole author. \confirm{funding --- state
+explicitly, since this paper recommends a change to testing practice that
+alters testing costs} \confirm{competing interests} No human or animal subjects
+were involved. No new sequence data and no measured seed-storage survival data
+are reported. Generative artificial intelligence was used as disclosed in the
+Declarations section.
+
+\bigskip
+
+\noindent\textbf{Suggested reviewers}
+
+\medskip
+
+Suggested on the basis of published work bearing directly on the claims; I have
+no association with any of them.
+
+\begin{enumerate}
+  \item \textbf{Ron Walcott} --- \emph{Acidovorax citrulli} seed transmission
+        and seed-health testing, University of Georgia.
+  \item \textbf{Valérie Grimault} --- seed health test method validation,
+        GEVES / International Seed Testing Association.
+  \item \textbf{Matthieu Barret} --- seed microbiota and seed-borne
+        transmission, INRAE.
+  \item \textbf{Marcel Zwietering} --- quantitative microbiological risk
+        assessment and predictive-microbiology model selection, Wageningen
+        University; suited to the inactivation-modelling and censoring aspects
+        rather than the seed pathology.
+\end{enumerate}
+
+A reviewer from quantitative risk assessment and one from seed-health testing
+would between them cover the paper better than either field alone, since the
+contribution is the junction between them.
+
+\signoff
+
+\end{document}

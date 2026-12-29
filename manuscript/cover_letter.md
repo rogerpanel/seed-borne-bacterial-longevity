@@ -1,5 +1,11 @@
 # Cover letter
 
+> **Note, 29 December 2026.** The submission-ready letter for the chosen
+> venue is `cover_letter_food_security.md`. This file is kept as the
+> working record of the venue comparison and its variants; the Phytopathology
+> variant in particular must not be used, for the reason stated under it.
+
+
 > **Before sending:** fill every `[...]`. Confirm the journal's preferred
 > salutation and whether a cover letter is uploaded as a file or pasted into a
 > submission field. Keep the letter to one page — editors skim.

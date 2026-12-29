@@ -139,6 +139,17 @@ for dirpath, _, names in os.walk(root):
         t = open(p, encoding='utf-8', errors='replace').read()
         u = re.sub(r'https?://(?:www\.)?github\.com/[^\s},)]*',
                    '[repository URL withheld for anonymous review]', t)
+        # An archive DOI identifies the author as directly as a name: a Zenodo
+        # record carries its depositor. Only the 10.5281 prefix is touched, so
+        # cited works keep their own DOIs.
+        u = re.sub(r'\\(?:url|texttt)\{\s*https?://(?:dx\.)?doi\.org/10\.5281/[^}]*\}',
+                   '{[archive DOI withheld for anonymous review]}', u)
+        u = re.sub(r'\\doi\{\s*10\.5281/[^}]*\}',
+                   '{[archive DOI withheld for anonymous review]}', u)
+        u = re.sub(r'https?://(?:dx\.)?doi\.org/10\.5281/zenodo\.[0-9]+',
+                   '[archive DOI withheld for anonymous review]', u)
+        u = re.sub(r'(?<![0-9.])10\.5281/zenodo\.[0-9]+',
+                   '[archive DOI withheld for anonymous review]', u)
         if u != t:
             open(p, 'w', encoding='utf-8').write(u)
 REDACT_PY
@@ -190,6 +201,7 @@ IDENTITY_PATTERNS=( 'Niambe' 'Obed' 'Kohol' 'obedkohol' 'RUDN' 'Friendship' \
                     'Institute of Environmental Engineering' \
                     '(^|[^0-9])117198([^0-9]|$)' \
                     'Russian Federation' 'github\.com/' \
+                    '10\.5281/zenodo' 'zenodo\.[0-9]' \
                     '\[Author One\]' '\[Author Two\]' '\[Department, Institution' )
 if command -v pdftotext >/dev/null 2>&1; then
   pdftotext -q "$ANON/main.pdf" "$WORK/anon.txt" || true

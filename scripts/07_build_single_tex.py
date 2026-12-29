@@ -160,6 +160,34 @@ def main():
         if n != 1:
             sys.exit('could not set the anonymity switch')
 
+        # Setting \anontrue makes the PDF anonymous. It does NOT make the
+        # SOURCE anonymous: the \else branch of every \ifanon stays in the
+        # file, and a single-file submission ships that file. A reviewer who
+        # opens the .tex sees the author block, the repository URL and the
+        # archive DOI. Redact them here, in the build, rather than by hand
+        # afterwards, because a step done by hand is a step that gets skipped.
+        body, n = re.subn(
+            r'\\ifanon\s*\n\s*\\author\{\}\s*\n\s*\\date\{\}\s*\n\\else\b.*?\n\\fi\b',
+            lambda m: ('\\ifanon\n  \\author{}\n  \\date{}\n\\else\n'
+                       '  % Author block removed from the anonymous source.\n'
+                       '  \\author{}\n  \\date{}\n\\fi'),
+            body, flags=re.S)
+        if n != 1:
+            sys.exit('anonymous build: could not redact the author block '
+                     '(found %d, expected 1)' % n)
+        body = re.sub(r'https?://(?:www\.)?github\.com/[^\s},)]*',
+                      '[repository URL withheld for anonymous review]', body)
+        # Only the Zenodo prefix, so cited works keep their own DOIs.
+        body = re.sub(r'https?://(?:dx\.)?doi\.org/10\.5281/zenodo\.[0-9]+',
+                      '[archive DOI withheld for anonymous review]', body)
+        body = re.sub(r'(?<![0-9.])10\.5281/zenodo\.[0-9]+',
+                      '[archive DOI withheld for anonymous review]', body)
+        for bad in ('Niambe', 'Kohol', 'obedkohol', 'RUDN', 'Friendship',
+                    'Institute of Environmental Engineering'):
+            if bad in body:
+                sys.exit('anonymous build: %r survived redaction' % bad)
+
+
     # Embed the bibliography: a single-file submission cannot carry a .bib.
     bibtext = open(bbl, encoding='utf-8').read()
     # A bibliography is almost entirely backslashes, so it must be substituted
